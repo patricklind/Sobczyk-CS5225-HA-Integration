@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="da">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CS5225-måling</title>
+<title>CS5225 capture</title>
 <style>
   :root { color-scheme: light dark; }
   body { font: 17px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 2.5rem auto; padding: 0 1.25rem; }
@@ -19,19 +19,19 @@
 </style>
 </head>
 <body>
-<h1>Mål data fra dit CS5225</h1>
-<p>Siden lytter kun. Den sender ingen kommandoer til termometeret og intet til internettet.</p>
+<h1>Capture data from your CS5225</h1>
+<p>This page only listens. It sends no commands to the thermometer and nothing to the internet.</p>
 <ol>
-  <li>Luk termometerets app og nRF Connect på telefonen. Slå helst Bluetooth fra på telefonen. Tænd basen, og tag proben ud.</li>
-  <li><button id="connect">Forbind</button> Vælg <b>JOYBIBIQ</b> i vinduet, der åbner.</li>
-  <li><label for="temperature">Skriv temperaturen fra basens display:</label><br>
+  <li>Close the thermometer's app and nRF Connect on the phone, and preferably turn off its Bluetooth. Turn on the base and take the probe out.</li>
+  <li><button id="connect">Connect</button> Choose <b>JOYBIBIQ</b> in the window that opens.</li>
+  <li><label for="temperature">Type the temperature on the display of the base:</label><br>
     <input id="temperature" type="number" step="0.1" inputmode="decimal"> °C
-    <button id="note" disabled>Gem temperatur</button></li>
-  <li>Hold om proben, til temperaturen ændrer sig, og gem den nye temperatur. Gør det gerne tre gange over et par minutter. Ryger forbindelsen, prøver siden selv igen, og alt modtaget bliver gemt.</li>
-  <li><button id="save" disabled>Hent filen</button> Send filen i tråden.</li>
+    <button id="note" disabled>Save temperature</button></li>
+  <li>Hold the probe until the temperature changes, and save the new one. Do it about three times over a few minutes. If the connection drops, the page tries again by itself and keeps everything it has received.</li>
+  <li><button id="save" disabled>Download file</button> Look through the file before you share it.</li>
 </ol>
-<p id="status" role="status">Klar.</p>
-<div id="log" aria-label="Modtagne data"></div>
+<p id="status" role="status">Ready.</p>
+<div id="log" aria-label="Received data"></div>
 <script>
 "use strict";
 // Read-only capture for Chrome and Edge, in the record format of the Python tools.
@@ -60,9 +60,9 @@ async function readBattery(server) {
     const service = await server.getPrimaryService(BATTERY_SERVICE);
     const level = await service.getCharacteristic(BATTERY_LEVEL);
     const data = hex(await level.readValue());
-    add({ kind: "read-response", source: level.uuid, data }, `Batteriniveau: ${data}`);
+    add({ kind: "read-response", source: level.uuid, data }, `Battery level: ${data}`);
   } catch (error) {
-    add({ kind: "error", source: "battery", message: error.name }, `Batteri kunne ikke læses: ${error.name}`);
+    add({ kind: "error", source: "battery", message: error.name }, `Could not read the battery: ${error.name}`);
   }
 }
 
@@ -76,7 +76,7 @@ const onData = (event) => {
   const value = hex(event.target.value);
   packets += 1;
   add({ kind: "notification", source: event.target.uuid, data: value }, value);
-  setStatus(`Forbundet. ${packets} datapakker modtaget.`);
+  setStatus(`Connected. ${packets} packets received.`);
 };
 
 async function subscribe(device) {
@@ -88,10 +88,10 @@ async function subscribe(device) {
     const data = await service.getCharacteristic(DATA);
     const properties = ["read", "write", "writeWithoutResponse", "notify", "indicate"]
       .filter((name) => data.properties[name]);
-    add({ kind: "event", source: "properties", properties }, `Egenskaber: ${properties.join(", ")}`);
+    add({ kind: "event", source: "properties", properties }, `Properties: ${properties.join(", ")}`);
     data.addEventListener("characteristicvaluechanged", onData);
     await data.startNotifications();
-    setStatus(`Forbundet. Venter på data… ${packets} datapakker modtaget.`);
+    setStatus(`Connected. Waiting for data… ${packets} packets received.`);
     $("note").disabled = false;
     await readBattery(server);
   } finally {
@@ -113,23 +113,23 @@ async function run(device) {
       if (device.gatt.connected) await lost;
       add({ kind: "event", source: "disconnected" }, "Forbindelsen blev afbrudt");
     } catch (error) {
-      add({ kind: "error", source: "connect", message: `${error.name}: ${error.message}` }, `Fejl: ${error.name}: ${error.message}`);
+      add({ kind: "error", source: "connect", message: `${error.name}: ${error.message}` }, `Error: ${error.name}: ${error.message}`);
       if (device.gatt.connected) device.gatt.disconnect();
     }
     if (retries >= RETRY_DELAYS.length) break;
     const delay = RETRY_DELAYS[retries];
     retries += 1;
-    setStatus(`Forbindelsen røg. Prøver igen om ${delay} sekunder (${retries} af ${RETRY_DELAYS.length}). ${packets} datapakker er gemt.`);
+    setStatus(`The connection dropped. Trying again in ${delay} seconds (${retries} of ${RETRY_DELAYS.length}). ${packets} packets are kept.`);
     await sleep(delay);
   }
   running = false;
-  setStatus(`Ingen forbindelse. ${packets} datapakker er gemt. Hent filen, eller tryk Forbind for at prøve igen.`);
+  setStatus(`Not connected. ${packets} packets are kept. Download the file, or press Connect to try again.`);
   $("connect").disabled = false;
 }
 
 async function connect() {
   if (!navigator.bluetooth) {
-    setStatus("Browseren understøtter ikke Bluetooth. Åbn filen i Google Chrome eller Microsoft Edge.");
+    setStatus("This browser does not support Bluetooth. Open the file in Google Chrome or Microsoft Edge.");
     return;
   }
   try {
@@ -138,23 +138,23 @@ async function connect() {
       optionalServices: [SERVICE, BATTERY_SERVICE],
     });
     retries = 0;
-    setStatus("Forbinder…");
+    setStatus("Connecting…");
     await run(device);
   } catch (error) {
-    add({ kind: "error", source: "choose", message: `${error.name}: ${error.message}` }, `Fejl: ${error.name}: ${error.message}`);
-    setStatus("Der blev ikke valgt et termometer. Prøv igen.");
+    add({ kind: "error", source: "choose", message: `${error.name}: ${error.message}` }, `Error: ${error.name}: ${error.message}`);
+    setStatus("No thermometer was chosen. Try again.");
   }
 }
 
 function note() {
   const value = $("temperature").valueAsNumber;
   if (Number.isNaN(value)) {
-    setStatus("Skriv først temperaturen fra displayet.");
+    setStatus("Type the temperature on the display first.");
     return;
   }
   add({ kind: "reference", quantity: "temperature", value }, `Display: ${value} °C`);
   $("temperature").value = "";
-  setStatus(`Temperaturen ${value} °C er gemt.`);
+  setStatus(`Saved ${value} °C.`);
 }
 
 function save() {

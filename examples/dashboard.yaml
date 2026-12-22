@@ -3,8 +3,7 @@
 # Settings > Dashboards > Add dashboard > New dashboard from scratch, then open it,
 # choose Edit > three dots > Raw configuration editor, and paste this file.
 #
-# Replace "sobczyk_cs5225_5301" with the name of your thermometer. Entity IDs follow
-# the language of Home Assistant; dashboard.da.yaml is the same dashboard for Danish.
+# Replace "sobczyk_cs5225_5301" with the name of your thermometer.
 # The CS5225 has no ambient sensor, so no ambient temperature is shown.
 views:
   - title: Meat thermometer

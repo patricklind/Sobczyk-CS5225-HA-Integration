@@ -107,8 +107,13 @@ async def test_bluetooth_switch(hass: HomeAssistant, loaded: MockConfigEntry) ->
     ("preset", "target"), [("poultry", "74"), ("ground_meat", "72"), ("fish", "63")]
 )
 async def test_preset_sets_the_target(
-    hass: HomeAssistant, loaded: MockConfigEntry, preset: str, target: str
+    hass: HomeAssistant,
+    loaded: MockConfigEntry,
+    thermometer: FakeThermometer,
+    preset: str,
+    target: str,
 ) -> None:
+    thermometer.accept_alarms()
     await _call(
         hass, "select.select_option", f"select.{COOKING}_cooking_preset", option=preset
     )
@@ -124,6 +129,7 @@ async def test_cooking_session(
 ) -> None:
     session = f"switch.{COOKING}_cooking_session"
     reached = f"binary_sensor.{COOKING}_target_reached"
+    thermometer.accept_alarms()
     await _call(
         hass, "number.set_value", f"number.{COOKING}_target_temperature", value=60
     )
@@ -145,4 +151,5 @@ async def test_cooking_session(
     await _call(hass, "button.press", f"button.{COOKING}_reset_cooking_session")
     assert _state(hass, reached) == "off"
     assert _state(hass, f"sensor.{COOKING}_session_maximum") == "unknown"
-    assert not thermometer.client.write_gatt_char.called
+    # Only the target is sent, not the session.
+    thermometer.client.write_gatt_char.assert_awaited_once()

@@ -1,6 +1,6 @@
 # Hardware validation
 
-Status for version 0.1.0-alpha.2: **experimental**. The data format and a first run in Home
+Status for version 0.1.0-alpha.3: **experimental**. The data format and a first run in Home
 Assistant were confirmed on a physical CS5225. Long sessions, most of the temperature range
 and the alarm states have not been checked.
 
@@ -22,7 +22,7 @@ One device, 2026-12-22.
 | Alarm sound switch | Turned on and off twice. The base reported each change. Whether it is silent was not checked. |
 | Restart of Home Assistant | It connected again by itself and kept the cooking session |
 | Alarm changed outside Home Assistant | A change to 52 °C showed up in Home Assistant |
-| Cooking preset, target, session and reset | React in Home Assistant |
+| Cooking preset, target, session and reset | React in Home Assistant. That the preset sets the alarm on the base is new in 0.1.0-alpha.3 and has not been checked. |
 
 ## Not verified
 

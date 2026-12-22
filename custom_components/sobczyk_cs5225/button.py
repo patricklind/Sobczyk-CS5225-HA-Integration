@@ -8,7 +8,6 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from .cooking import CookingTracker
 from .coordinator import CookingCoordinator, SobczykConfigEntry, ThermometerCoordinator
 from .entity import CookingEntity, ThermometerEntity, cooking_unique_id
-from .protocol import ALARM_MAX, ALARM_MIN
 
 PARALLEL_UPDATES = 0
 
@@ -99,17 +98,12 @@ class UseTargetButton(ThermometerEntity, ButtonEntity):
     @property
     def available(self) -> bool:
         """Return whether there is a target that the base accepts."""
-        target = self._cooking.data.target
-        return (
-            self.coordinator.probe_fresh
-            and target is not None
-            and ALARM_MIN <= round(target) <= ALARM_MAX
-        )
+        return self._cooking.alarm_for_target is not None
 
     async def async_press(self) -> None:
         """Send the target to the base."""
-        if (target := self._cooking.data.target) is not None:
-            await self.coordinator.async_set_alarm_temperature(round(target))
+        if (alarm := self._cooking.alarm_for_target) is not None:
+            await self.coordinator.async_set_alarm_temperature(alarm)
 
 
 class ResetSessionButton(CookingEntity, ButtonEntity):

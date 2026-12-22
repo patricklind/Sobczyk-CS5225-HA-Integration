@@ -13,14 +13,24 @@
 
 1. Open HACS, then three dots > **Custom repositories**.
 2. Add `https://github.com/patricklind/Sobczyk-CS5225-HA-Integration` with the type **Integration**.
-3. Open **Sobczyk CS5225** in HACS and choose **Download**. While all
-   releases are pre-releases, HACS shows a commit instead of a version number and installs
-   the newest code. To follow the pre-releases, turn on the pre-release switch that HACS
-   has for this repository; it is a disabled entity.
+3. Open **Sobczyk CS5225** in HACS and choose **Download**. See
+   [versions in HACS](#versions-in-hacs) about the version it offers.
 4. Restart Home Assistant.
 
 HACS shows new versions as updates. Restart Home Assistant after each update. Read the
 [changelog](../CHANGELOG.md) first; it marks breaking changes.
+
+### Versions in HACS
+
+All releases are pre-releases for now. HACS ignores those unless you ask for them, and
+offers the newest commit instead, such as `b7458ec`. To get the releases:
+
+1. Go to **Settings > Devices & services > Entities** and search for `sobczyk`. Show
+   disabled entities in the filter.
+2. Open the switch **Pre-release** that belongs to HACS, enable it, and wait half a minute.
+3. Turn the switch on.
+
+HACS then compares version numbers, and commits no longer show up as updates.
 
 ## Manually
 
@@ -58,7 +68,6 @@ adapters and proxies have enough free connections. An ESP32 usually has three.
 ## Dashboard, automations and blueprints
 
 - [dashboard.yaml](../examples/dashboard.yaml) uses built-in cards only.
-  [dashboard.da.yaml](../examples/dashboard.da.yaml) is the Danish version.
 - [Mushroom](../examples/dashboard-mushroom.yaml) and
   [ApexCharts](../examples/dashboard-apexcharts.yaml) cards are optional.
 - [automations.yaml](../examples/automations.yaml) has examples to copy.
@@ -68,8 +77,10 @@ adapters and proxies have enough free connections. An ESP32 usually has three.
   - `https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/blob/main/blueprints/automation/sobczyk_cs5225/signal_lost.yaml`
   - `https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/blob/main/blueprints/automation/sobczyk_cs5225/low_battery.yaml`
 
-Entity IDs contain the end of the thermometer's address and follow the language of Home
-Assistant, so replace those in the examples with your own.
+Entity IDs contain the end of the thermometer's address, so replace those in the examples
+with your own. Installations made before 0.1.0-alpha.3 can have IDs in Danish. To get the
+English ones, open the device and choose **Menu > Recreate entity IDs**, then update
+dashboards and automations that use the old ones.
 
 ## Removal
 

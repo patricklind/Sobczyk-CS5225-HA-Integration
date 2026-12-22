@@ -39,14 +39,16 @@ as much as that from the probe to the base.
 
 Home Assistant uses the only connection. Turn off the **Bluetooth connection** switch.
 
-## The controls do not change the thermometer
+## A control does not change the thermometer
 
-Entities whose names start with **Cooking helper** only work inside Home Assistant. The session values stay empty until you turn on **Cooking session** and a
-new reading arrives. To change the
-alarm on the base, use **Alarm temperature on base** and **Alarm sound on base**. The
-button **Cooking helper: use target as alarm on base** copies your target to it.
+- **Preset and target** set the alarm temperature on the base, if the thermometer is
+  connected when you choose them. Otherwise press **Use target as alarm on base** later.
+  The kind of meat shown on the base does not change.
+- **Session and reset** only work inside Home Assistant. The session values stay empty
+  until you turn on **Cooking session** and a new reading arrives.
+- **Alarm sound on base** must be on for the base to beep.
 
-If that gives an error, the base did not report the new value within 10 seconds. The command
+If a change gives an error, the base did not report the new value within 10 seconds. The command
 is not repeated. Check the display, and report it with the diagnostics.
 
 **Retry connection** is greyed out while the thermometer is connected, because there is

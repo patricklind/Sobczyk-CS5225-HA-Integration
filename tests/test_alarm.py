@@ -18,6 +18,7 @@ from custom_components.sobczyk_cs5225.protocol import (
 
 from .common import (
     FakeThermometer,
+    advertise,
     synthetic_frame,
     synthetic_probe,
     wait_for,
@@ -66,9 +67,7 @@ async def test_set_alarm(
     hass: HomeAssistant, loaded: MockConfigEntry, thermometer: FakeThermometer
 ) -> None:
     write = thermometer.client.write_gatt_char
-    write.side_effect = lambda *args, **kwargs: thermometer.send(
-        synthetic_probe(24, alarm=70)
-    )
+    thermometer.accept_alarms()
     await _set(hass, 70)
     write.assert_awaited_once()
     characteristic, command = write.await_args.args
@@ -207,23 +206,65 @@ async def test_base_settings(
     assert _state(hass, SOUND) == "on"
 
 
-async def test_use_target_as_alarm(
-    hass: HomeAssistant, loaded: MockConfigEntry, thermometer: FakeThermometer
-) -> None:
-    button = f"button.{COOKING}_use_target_as_alarm_on_base"
-    assert _state(hass, button) == "unavailable"
+async def _select_preset(hass: HomeAssistant, option: str) -> None:
     await hass.services.async_call(
         "select",
         "select_option",
-        {"entity_id": f"select.{COOKING}_cooking_preset", "option": "fish"},
+        {"entity_id": f"select.{COOKING}_cooking_preset", "option": option},
         blocking=True,
     )
+
+
+async def test_target_sets_the_alarm(
+    hass: HomeAssistant, loaded: MockConfigEntry, thermometer: FakeThermometer
+) -> None:
+    write = thermometer.client.write_gatt_char
+    thermometer.accept_alarms()
+    await _select_preset(hass, "poultry")
+    assert _state(hass, ALARM) == "74"
+    target = f"number.{COOKING}_target_temperature"
+    await hass.services.async_call(
+        "number", "set_value", {"entity_id": target, "value": 58}, blocking=True
+    )
+    assert _state(hass, ALARM) == "58"
+    assert write.await_count == 2
+    thermometer.send(synthetic_probe(24, alarm=60))
+    await _select_preset(hass, "custom")
+    assert write.await_count == 2
+
+
+async def test_target_without_confirmation(
+    hass: HomeAssistant, loaded: MockConfigEntry, thermometer: FakeThermometer
+) -> None:
+    with (
+        patch(
+            "custom_components.sobczyk_cs5225.coordinator.COMMAND_CONFIRM_TIMEOUT", 0
+        ),
+        pytest.raises(HomeAssistantError, match="did not confirm"),
+    ):
+        await _select_preset(hass, "poultry")
+    thermometer.client.write_gatt_char.assert_awaited_once()
+    assert float(_state(hass, f"number.{COOKING}_target_temperature")) == 74
+
+
+async def test_target_chosen_without_a_connection(
+    hass: HomeAssistant, loaded: MockConfigEntry, thermometer: FakeThermometer
+) -> None:
+    """It is not sent by itself later, but the button can send it."""
+    button = f"button.{COOKING}_use_target_as_alarm_on_base"
+    connection = loaded.runtime_data.thermometer.connection
+    connection.set_enabled(False)
+    await wait_for(lambda: not connection.connected)
+    await _select_preset(hass, "fish")
+    assert _state(hass, button) == "unavailable"
+
+    connection.set_enabled(True)
+    advertise(hass)
+    await wait_for(lambda: loaded.runtime_data.thermometer.probe_fresh)
+    await hass.async_block_till_done()
     write = thermometer.client.write_gatt_char
     write.assert_not_called()
-    assert _state(hass, button) == "unknown"
-    write.side_effect = lambda *args, **kwargs: thermometer.send(
-        synthetic_probe(24, alarm=63)
-    )
+    thermometer.accept_alarms()
     await hass.services.async_call(
         "button", "press", {"entity_id": button}, blocking=True
     )

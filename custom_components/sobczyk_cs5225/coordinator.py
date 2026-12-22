@@ -27,7 +27,13 @@ from .const import (
 from .cooking import CookingTracker
 from .exceptions import SobczykError
 from .models import BaseFrame, Frame, ProbeFrame, ThermometerData
-from .protocol import TYPE_PROBE_1, build_alarm_command, build_base_command
+from .protocol import (
+    ALARM_MAX,
+    ALARM_MIN,
+    TYPE_PROBE_1,
+    build_alarm_command,
+    build_base_command,
+)
 from .store import EntryStore
 
 _LOGGER = logging.getLogger(__name__)
@@ -225,8 +231,8 @@ class ThermometerCoordinator(DataUpdateCoordinator[ThermometerData]):
 class CookingCoordinator(DataUpdateCoordinator[CookingTracker]):
     """Run the cooking helper on top of the thermometer data.
 
-    Everything here is calculated by Home Assistant. The thermometer is not
-    aware of it and is never controlled by it.
+    Everything here is calculated by Home Assistant. Only a target that the user
+    sets is passed on, as the alarm temperature of the base.
     """
 
     config_entry: SobczykConfigEntry
@@ -261,6 +267,25 @@ class CookingCoordinator(DataUpdateCoordinator[CookingTracker]):
         """Apply a change made by the user and publish it."""
         change(self.data)
         self._publish()
+
+    async def async_set_target(self, change: Callable[[CookingTracker], None]) -> None:
+        """Apply a new target, and set the alarm on the base to match.
+
+        Without a connection only the target changes. It is not sent later, because
+        nothing is written to the thermometer unless the user asks for it then.
+        """
+        self.async_apply(change)
+        if (alarm := self.alarm_for_target) is not None:
+            await self._thermometer.async_set_alarm_temperature(alarm)
+
+    @property
+    def alarm_for_target(self) -> int | None:
+        """Return the target as an alarm temperature, if the base can be told now."""
+        target = self.data.target
+        if target is None or not self._thermometer.probe_fresh:
+            return None
+        alarm = round(target)
+        return alarm if ALARM_MIN <= alarm <= ALARM_MAX else None
 
     @callback
     def _handle_measurement(self) -> None:

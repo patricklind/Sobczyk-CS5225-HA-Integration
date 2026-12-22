@@ -6,7 +6,7 @@
 thermometer directly over Bluetooth. No phone app, cloud or account.
 
 > [!WARNING]
-> **Experimental (0.1.0-alpha.2).** It has been set up once with a physical CS5225 and shows
+> **Experimental (0.1.0-alpha.3).** It has been set up once with a physical CS5225 and shows
 > its readings. Long sessions, most temperatures and the alarm states are untested. See
 > [what is verified](docs/HARDWARE_VALIDATION.md). Keep another thermometer at hand when
 > food safety depends on it.
@@ -54,17 +54,17 @@ them off in the options.
 
 | Entity | Shows |
 |---|---|
-| Target temperature, cooking preset | Your target, or one for poultry, minced meat, whole cuts, fish or leftovers |
-| Use target as alarm on base (button) | Sends your target to the base |
+| Target temperature, cooking preset | Your target, or one for poultry, minced meat, whole cuts, fish or leftovers. Also sets the alarm on the base. |
+| Use target as alarm on base (button) | Sends the target again, for example if you chose it without a connection |
 | Cooking session (switch) | Starts and ends a session |
 | Duration, progress, session minimum and maximum | The current session |
 | Temperature change rate | Degrees per minute, negative while cooling |
 | Estimated remaining time | An estimate that assumes a steady rate |
 
 > [!NOTE]
-> The cooking helper does not change anything on the thermometer. If you set a target of
-> 74 °C, the alarm on the base stays where it was. Press "Use target as alarm on
-> base" to send it, or use a [notification](examples/automations.yaml).
+> When you choose a preset or a target, the integration sends it to the base as its alarm
+> temperature. The kind of meat shown on the base does not follow. If you change the alarm on
+> the base, your target in Home Assistant stays as it is.
 
 > [!CAUTION]
 > The estimate does not guarantee that food is safe. The presets are the USDA's safe
@@ -80,7 +80,8 @@ Bluetooth proxy that allows connections.
 1. Open **HACS**, then three-dot menu → **Custom repositories**.
 2. Add `https://github.com/patricklind/Sobczyk-CS5225-HA-Integration` with the type **Integration**.
 3. Install **Sobczyk CS5225**. While all releases are pre-releases, HACS shows a commit
-   instead of a version number.
+   instead of a version number, until you
+   [turn on pre-releases](docs/INSTALLATION.md#versions-in-hacs).
 4. Restart Home Assistant.
 
 ### 2. Add the thermometer
@@ -90,8 +91,7 @@ Bluetooth proxy that allows connections.
 
 ### 3. Add a dashboard and notifications
 
-- [Dashboard](examples/dashboard.yaml) with built-in cards, also
-  [in Danish](examples/dashboard.da.yaml)
+- [Dashboard](examples/dashboard.yaml) with built-in cards
 - [Automations](examples/automations.yaml) and three
   [blueprints](docs/INSTALLATION.md#dashboard-automations-and-blueprints)
 

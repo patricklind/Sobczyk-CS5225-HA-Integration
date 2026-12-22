@@ -26,7 +26,7 @@ uv run mypy
 - Do not commit captures that contain addresses, or other personal data.
 - Start the names of calculated values with "Cooking helper", to tell them from what the
   hardware reports.
-- Change `strings.json` and both translations together.
+- Change `strings.json` and `translations/en.json` together. English is the only language.
 
 ## Releases
 
@@ -36,6 +36,12 @@ uv run mypy
 
 The release workflow sees that the version has no tag yet. It runs all checks, builds the
 ZIP, creates the tag and publishes the release. If a check fails, nothing is published, and
-the next push to `main` tries again. Commits that keep the version make no release. A
-version with a suffix becomes a pre-release. Do not publish a version without a suffix before the
-open items in [docs/HARDWARE_VALIDATION.md](docs/HARDWARE_VALIDATION.md) are checked.
+the next push to `main` tries again.
+
+Commits that keep the version make no release, but HACS offers them as updates to everyone
+who has not turned on pre-releases. Collect small changes on a branch until the next
+version.
+
+A version with a suffix becomes a pre-release. Do not publish a version without a suffix
+before the open items in [docs/HARDWARE_VALIDATION.md](docs/HARDWARE_VALIDATION.md) are
+checked.

@@ -9,15 +9,14 @@ in this repository.
 
 ## The simplest capture
 
-[`tools/web_capture.html`](../tools/web_capture.html) needs no installation (the page is in
-Danish).
+[`tools/web_capture.html`](../tools/web_capture.html) needs no installation.
 
 1. Turn off Bluetooth on the phone, turn on the base and take the probe out.
-2. Open the file in Chrome or Edge on a computer, press **Forbind** and choose `JOYBIBIQ`.
+2. Open the file in Chrome or Edge on a computer, press **Connect** and choose `JOYBIBIQ`.
    On macOS, allow Bluetooth for the browser if asked.
-3. Type the temperature on the display and press **Gem temperatur**. Repeat it at a few
+3. Type the temperature on the display and press **Save temperature**. Repeat it at a few
    different temperatures.
-4. Press **Hent filen**.
+4. Press **Download file**.
 
 ## Python tools
 

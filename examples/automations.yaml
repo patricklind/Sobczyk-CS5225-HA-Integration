@@ -2,9 +2,8 @@
 # three dots > Edit in YAML (without the leading "- "), or the whole list into
 # automations.yaml.
 #
-# Replace "sobczyk_cs5225_5301" with the name of your thermometer. Entity IDs follow
-# the language of Home Assistant. The blueprints in this repository do the most
-# common ones without any YAML.
+# Replace "sobczyk_cs5225_5301" with the name of your thermometer. The blueprints in
+# this repository do the most common ones without any YAML.
 #
 # The messages appear inside Home Assistant. To get them on a phone, replace
 # persistent_notification.create with notify.mobile_app_<your phone>.

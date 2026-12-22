@@ -3,6 +3,23 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
 follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.0-alpha.3] - 2026-12-23
+
+Still experimental; see
+[HARDWARE_VALIDATION.md](https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/blob/main/docs/HARDWARE_VALIDATION.md).
+
+### Changed
+
+- Choosing a cooking preset or a target now also sets the alarm temperature on the base.
+  Before, it only changed the target in Home Assistant.
+- The presets show their temperature.
+- Turning the alarm sound on and off worked on a CS5225.
+
+### Removed
+
+- The Danish translation and dashboard. Names are now in English in every language. Entity
+  IDs of existing installations stay as they are.
+
 ## [0.1.0-alpha.2] - 2026-12-23
 
 Still experimental; see
@@ -45,5 +62,6 @@ readings. Much is still untested; see
   not been checked on a CS5225.
 - Setting the alarm on the base has not been tested on a CS5225 either.
 
+[0.1.0-alpha.3]: https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/releases/tag/v0.1.0-alpha.3
 [0.1.0-alpha.2]: https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/releases/tag/v0.1.0-alpha.2
 [0.1.0-alpha.1]: https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/releases/tag/v0.1.0-alpha.1

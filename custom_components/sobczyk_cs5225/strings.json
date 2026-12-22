@@ -38,7 +38,7 @@
           "stale_after": "Data expires after"
         },
         "data_description": {
-          "cooking_enabled": "Adds a target, a cooking session and estimates. They are calculated by Home Assistant and do not change the thermometer.",
+          "cooking_enabled": "Adds a target, a cooking session and estimates. Setting the target also sets the alarm on the base.",
           "connection_timeout": "How long one connection attempt may take.",
           "stale_after": "Readings become unavailable, and the connection is renewed, when nothing new has arrived for this long."
         }
@@ -99,11 +99,11 @@
         "name": "Cooking helper: cooking preset",
         "state": {
           "custom": "Custom",
-          "poultry": "Poultry",
-          "ground_meat": "Ground meat",
-          "whole_cuts": "Whole cuts",
-          "fish": "Fish",
-          "leftovers": "Leftovers"
+          "poultry": "Poultry (74 °C)",
+          "ground_meat": "Ground meat (72 °C)",
+          "whole_cuts": "Whole cuts (63 °C)",
+          "fish": "Fish (63 °C)",
+          "leftovers": "Leftovers (74 °C)"
         }
       },
       "display_unit": {

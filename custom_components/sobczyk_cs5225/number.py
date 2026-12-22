@@ -71,7 +71,7 @@ class BaseAlarmNumber(ThermometerEntity, NumberEntity):
 
 
 class CookingTargetNumber(CookingEntity, NumberEntity):
-    """The target used by the cooking helper, not sent to the thermometer."""
+    """The target of the cooking helper, which also sets the alarm on the base."""
 
     @property
     def native_value(self) -> float | None:
@@ -80,4 +80,6 @@ class CookingTargetNumber(CookingEntity, NumberEntity):
 
     async def async_set_native_value(self, value: float) -> None:
         """Set a custom target."""
-        self.coordinator.async_apply(lambda tracker: tracker.set_target(value))
+        await self.coordinator.async_set_target(
+            lambda tracker: tracker.set_target(value)
+        )

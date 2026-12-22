@@ -58,13 +58,12 @@ def danish(hass: HomeAssistant) -> None:
 
 
 @pytest.mark.usefixtures("danish", "loaded")
-async def test_danish_dashboard(hass: HomeAssistant, entry: MockConfigEntry) -> None:
-    text = (EXAMPLES / "dashboard.da.yaml").read_text(encoding="utf-8")
-    assert parse_yaml(text)
-    english = (EXAMPLES / "dashboard.yaml").read_text(encoding="utf-8")
-    used = set(ENTITY.findall(text))
-    assert len(used) == len(set(ENTITY.findall(english)))
-    assert used <= _enabled_entities(hass, entry)
+async def test_entity_ids_are_english(
+    hass: HomeAssistant, entry: MockConfigEntry
+) -> None:
+    """There is only an English translation, so the examples fit every language."""
+    text = (EXAMPLES / "dashboard.yaml").read_text(encoding="utf-8")
+    assert set(ENTITY.findall(text)) <= _enabled_entities(hass, entry)
 
 
 async def test_automations_are_valid(

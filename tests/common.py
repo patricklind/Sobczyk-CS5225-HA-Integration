@@ -142,6 +142,14 @@ class FakeThermometer:
         self.clients.append(client)
         return client
 
+    def accept_alarms(self, temperature: int = 24) -> None:
+        """Report every alarm temperature that is sent, as the thermometer does."""
+
+        def _accept(_: Any, command: bytes, **kwargs: Any) -> None:
+            self.send(synthetic_probe(temperature, alarm=command[7] - 50))
+
+        self.client.write_gatt_char.side_effect = _accept
+
     def send(self, data: bytes, address: str = ADDRESS) -> None:
         """Send a notification."""
         self._notify[address](None, bytearray(data))

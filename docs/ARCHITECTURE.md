@@ -40,6 +40,10 @@ base, or stop its alarm. Each is sent once, when a user asks for it, and counts 
 the base reports the new value. The rest of the command repeats the latest report, as the
 app does.
 
+**The target is also the alarm.** Choosing a preset or a target sends it to the base, because
+a target that the base ignores looks broken. It is sent when it is chosen and not after a
+later reconnection, so nothing is written without a user behind it.
+
 **One device in Home Assistant.** The names of calculated entities start with "Cooking
 helper", so that they are not taken for functions of the hardware. They can be turned off.
 

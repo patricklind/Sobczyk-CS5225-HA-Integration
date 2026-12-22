@@ -7,7 +7,7 @@ Do not open a public issue. Only the newest version gets fixes.
 
 ## Security review
 
-Review of version 0.1.0-alpha.2, 2026-12-23. It covers the source code and automated
+Review of version 0.1.0-alpha.3, 2026-12-23. It covers the source code and automated
 tests; nobody has tried to attack a real device. No critical issues are known.
 
 | Area | Assessment |
@@ -16,7 +16,7 @@ tests; nobody has tried to attack a real device. No critical issues are known.
 | **Impersonation** | A device that copies the address and the format can send false temperatures. This cannot be detected. Do not let an automation that could cause harm depend on this thermometer alone. |
 | **Malformed data** | A notification with a wrong length, header or checksum is dropped and counted. Unknown frame types are ignored. The tests cover truncated, extended and altered data. |
 | **Input validation** | The options and the target have limits. Stored state is checked when it is loaded. |
-| **Unsafe writes** | The integration has two kinds of commands: the alarm temperature (1–100 °C), and the sound, display unit and alarm state of the base. Each is sent once, only when a user or an automation asks for it, and only to the command characteristic of the thermometer's own service. The tools contain no commands. The firmware update service is never touched. |
+| **Unsafe writes** | The integration has two kinds of commands: the alarm temperature (1–100 °C), and the sound, display unit and alarm state of the base. Each is sent once, only when a user or an automation changes that setting or the cooking target, and only to the command characteristic of the thermometer's own service. The tools contain no commands. The firmware update service is never touched. |
 | **Denial of service** | Another device can occupy the only connection. The integration waits longer after each failure, up to 15 minutes, and does not try at all while the thermometer is not heard. The log of received data is limited to 50 entries, and cooking samples to 10 minutes. |
 | **Connection abuse** | There is one connection per thermometer, and it is closed when the entry is unloaded or Home Assistant stops. |
 | **Diagnostics** | The Bluetooth address and the name of the entry are left out. If the address occurs in received data, it is replaced. |

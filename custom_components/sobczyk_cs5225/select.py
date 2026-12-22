@@ -58,7 +58,7 @@ class DisplayUnitSelect(ThermometerEntity, SelectEntity):
 
 
 class CookingPresetSelect(CookingEntity, SelectEntity):
-    """A preset that sets the target of the cooking helper."""
+    """A preset that sets the target, and with it the alarm on the base."""
 
     @property
     def current_option(self) -> str:
@@ -68,4 +68,10 @@ class CookingPresetSelect(CookingEntity, SelectEntity):
     async def async_select_option(self, option: str) -> None:
         """Select a preset."""
         preset = CookingPreset(option)
-        self.coordinator.async_apply(lambda tracker: tracker.set_preset(preset))
+        if preset is CookingPreset.CUSTOM:
+            # Keeps the target, so there is nothing to tell the base.
+            self.coordinator.async_apply(lambda tracker: tracker.set_preset(preset))
+        else:
+            await self.coordinator.async_set_target(
+                lambda tracker: tracker.set_preset(preset)
+            )
