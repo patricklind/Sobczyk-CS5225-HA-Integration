@@ -5,8 +5,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [0.1.0-alpha.1] - 2026-12-22
 
-First experimental version. The data format was confirmed on a physical CS5225. The
-integration itself has not been tested with one yet; see
+First experimental version. It has been set up once with a physical CS5225 and shows its
+readings. Much is still untested; see
 [HARDWARE_VALIDATION.md](https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/blob/main/docs/HARDWARE_VALIDATION.md).
 
 ### Added

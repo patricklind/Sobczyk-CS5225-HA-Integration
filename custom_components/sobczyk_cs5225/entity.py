@@ -67,18 +67,20 @@ class CookingEntity(CoordinatorEntity[CookingCoordinator]):
         entry = coordinator.config_entry
         self.entity_description = description
         self._attr_unique_id = f"{entry.data[CONF_ADDRESS]}_cooking_{description.key}"
-        device_info = DeviceInfo(
+        self._attr_device_info = DeviceInfo(
             entry_type=DeviceEntryType.SERVICE,
             identifiers={cooking_identifier(entry)},
+            # Shown on the device page, next to controls that look like hardware.
+            model="Runs in Home Assistant only, does not change the base",
             translation_key="cooking",
             translation_placeholders={"name": entry.title},
+            # Registered in async_setup_entry, before the platforms.
+            via_device_id=dr.async_get_device_id_by_identifier(
+                coordinator.hass,
+                thermometer_identifier(entry),
+                config_entry_id=entry.entry_id,
+            ),
         )
-        thermometer = dr.async_get(coordinator.hass).async_get_device(
-            identifiers={thermometer_identifier(entry)}
-        )
-        if thermometer is not None:
-            device_info["via_device_id"] = thermometer.id
-        self._attr_device_info = device_info
 
     @property
     def available(self) -> bool:

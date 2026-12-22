@@ -1,7 +1,8 @@
 # Hardware validation
 
-Status for version 0.1.0-alpha.1: **experimental**. The data format was confirmed on a
-physical CS5225. The integration itself has not yet been run against one.
+Status for version 0.1.0-alpha.1: **experimental**. The data format and a first run in Home
+Assistant were confirmed on a physical CS5225. Long sessions, most of the temperature range
+and the alarm states have not been checked.
 
 ## Confirmed on a CS5225
 
@@ -15,13 +16,15 @@ One device, 2026-12-22.
 | Frame format and checksum | 42 of 42 notifications valid |
 | Temperature | 28 °C matches the display. A second reading, typed as 30 °C while it was rising, was 31 °C in the data. |
 | Alarm temperature | 77 °C matches the base |
+| Setup in Home Assistant 2026.12.3 | Works. A first attempt failed, probably because the time limit left no room for a second adapter; the limit was raised. |
+| Connection through an ESPHome proxy | Works, 91 of 91 notifications valid in the first 90 seconds |
+| Cooking preset, target, session and reset | React in Home Assistant |
 
 ## Not verified
 
 | Check | How |
 |---|---|
-| Discovery and setup in Home Assistant | Follow [INSTALLATION.md](INSTALLATION.md) |
-| Connection through an ESPHome proxy, and through a local adapter | Set it up near each of them |
+| Connection through a local adapter | Set it up near one, away from proxies |
 | Temperature at 0, 40, 60 and 80 °C | Compare with the display, and with another thermometer |
 | Temperature below 0 °C | Only if the manual allows it |
 | Battery levels | Compare with the display from full to empty |

@@ -15,7 +15,7 @@
 
 | Message | What to do |
 |---|---|
-| Could not connect | Close the phone app and move the base closer. All connections of a proxy may be in use. |
+| Could not connect | Close the phone app and any browser page connected to the thermometer, and move the base closer to a proxy. Then try again; Home Assistant avoids an adapter that just failed. The log has the technical reason. |
 | Connected, but no data | Take the probe out of the base and wait until the display shows a temperature |
 | Not the data format this integration supports | Make a capture as described in [REVERSE_ENGINEERING.md](REVERSE_ENGINEERING.md) and open an issue |
 | No adapter or proxy that allows connections | Add one; see [INSTALLATION.md](INSTALLATION.md) |
@@ -38,6 +38,15 @@ as much as that from the probe to the base.
 ## The phone app cannot connect
 
 Home Assistant uses the only connection. Turn off the **Bluetooth connection** switch.
+
+## The controls do not change the thermometer
+
+The target, preset, session and reset belong to the cooking helper and only work inside
+Home Assistant. The session values stay empty until you turn on **Cooking session** and a
+new reading arrives. Setting the alarm on the base is not supported.
+
+**Retry connection** is greyed out while the thermometer is connected, because there is
+nothing to retry.
 
 ## Battery level
 

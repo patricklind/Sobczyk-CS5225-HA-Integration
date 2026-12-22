@@ -160,7 +160,7 @@ async def test_options_reload_the_entry(
     result = await hass.config_entries.options.async_init(loaded.entry_id)
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
-        {"cooking_enabled": False, "connection_timeout": 20, "stale_after": 60},
+        {"cooking_enabled": False, "connection_timeout": 45, "stale_after": 60},
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()

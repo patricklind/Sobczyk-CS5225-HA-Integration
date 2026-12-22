@@ -6,8 +6,8 @@
 thermometer directly over Bluetooth. No phone app, cloud or account.
 
 > [!WARNING]
-> **Experimental (0.1.0-alpha.1).** The data format is confirmed on a physical CS5225, but
-> the integration itself has not yet been tested with one. See
+> **Experimental (0.1.0-alpha.1).** It has been set up once with a physical CS5225 and shows
+> its readings. Long sessions, most temperatures and the alarm states are untested. See
 > [what is verified](docs/HARDWARE_VALIDATION.md). Keep another thermometer at hand when
 > food safety depends on it.
 
@@ -56,6 +56,11 @@ off
 | Duration, progress, session minimum and maximum | The current session |
 | Temperature change rate | Degrees per minute, negative while cooling |
 | Estimated remaining time | An estimate that assumes a steady rate |
+
+> [!NOTE]
+> The cooking helper does not change anything on the thermometer. If you set a target of
+> 74 °C, the alarm on the base stays where its buttons put it, and the base does not beep at
+> your target. Use a [notification](examples/automations.yaml) for that.
 
 > [!CAUTION]
 > The estimate does not guarantee that food is safe. The presets are the USDA's safe

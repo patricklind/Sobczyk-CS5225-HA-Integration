@@ -48,14 +48,14 @@ meals. Its entities are then unavailable.
 
 1. Wait until an adapter that can connect hears the thermometer.
 2. Connect through `bleak-retry-connector`. Home Assistant picks the adapter for each
-   attempt, so another proxy can take over after a failure.
+   attempt, so another one can take over after a failure.
 3. Subscribe, and pass on every valid frame.
 4. If nothing valid arrives within the "data expires after" time, disconnect.
 5. Always disconnect cleanly, then go back to step 1.
 
 | Setting | Value |
 |---|---|
-| Connection timeout | 30 seconds; option, 10–120 |
+| Connection timeout | 60 seconds for up to two attempts; option, 30–120 |
 | Data expires after | 90 seconds; option, 45–600 |
 | Wait after a failure | 5 seconds, doubling to 300 |
 | After 8 failures in a row | One attempt every 15 minutes while the device is heard |

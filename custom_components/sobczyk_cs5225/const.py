@@ -15,8 +15,10 @@ CONF_CONNECTION_TIMEOUT: Final = "connection_timeout"
 CONF_STALE_AFTER: Final = "stale_after"
 CONF_COOKING_ENABLED: Final = "cooking_enabled"
 
-DEFAULT_CONNECTION_TIMEOUT: Final = 30
-MIN_CONNECTION_TIMEOUT: Final = 10
+# One attempt takes up to 20 seconds, plus the wait for the adapter to let go. The
+# time must allow a second attempt, because that is what moves on to another adapter.
+DEFAULT_CONNECTION_TIMEOUT: Final = 60
+MIN_CONNECTION_TIMEOUT: Final = 30
 MAX_CONNECTION_TIMEOUT: Final = 120
 
 # A CS5225 reported every 2 seconds in the capture; another JOYBIBIQ device is

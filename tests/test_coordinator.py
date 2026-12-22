@@ -100,6 +100,12 @@ async def test_probe_data_expires_while_the_base_keeps_reporting(
     assert state.state == "unavailable"
 
 
+async def test_no_deprecated_calls(
+    loaded: MockConfigEntry, caplog: pytest.LogCaptureFixture
+) -> None:
+    assert "Detected that custom integration" not in caplog.text
+
+
 async def test_devices(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
     devices = dr.async_entries_for_config_entry(dr.async_get(hass), loaded.entry_id)
     by_type = {device.entry_type: device for device in devices}

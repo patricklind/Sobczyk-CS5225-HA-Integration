@@ -170,7 +170,9 @@ class SobczykConfigFlow(ConfigFlow, domain=DOMAIN):
         except NoDataError:
             return "no_data"
         except (BleakError, TimeoutError, EOFError) as err:
-            _LOGGER.debug("Validation failed: %r", err)
+            _LOGGER.warning(
+                "Could not connect to the thermometer: %s: %s", type(err).__name__, err
+            )
             return "cannot_connect"
         except Exception:
             _LOGGER.exception("Unexpected error while checking the thermometer")
