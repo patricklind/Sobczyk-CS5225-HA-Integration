@@ -1,0 +1,53 @@
+# Troubleshooting
+
+## The thermometer is not discovered
+
+1. Turn on the base, take the probe out, and close the phone app or turn off Bluetooth on
+   the phone. While a phone is connected, the thermometer cannot be found.
+2. Open **Settings > Devices & services > Bluetooth** and look at the advertisement
+   monitor. Is `JOYBIBIQ` listed?
+   - **No:** the base is off or too far from an adapter.
+   - **Yes, but not connectable:** only a device that listens hears it, such as a Shelly.
+     Move the base closer to a Bluetooth adapter or an ESPHome proxy with `active: true`.
+3. If the name is `CHEFBBQ`, or something else, the model is not supported.
+
+## Setup fails
+
+| Message | What to do |
+|---|---|
+| Could not connect | Close the phone app and move the base closer. All connections of a proxy may be in use. |
+| Connected, but no data | Take the probe out of the base and wait until the display shows a temperature |
+| Not the data format this integration supports | Make a capture as described in [REVERSE_ENGINEERING.md](REVERSE_ENGINEERING.md) and open an issue |
+| No adapter or proxy that allows connections | Add one; see [INSTALLATION.md](INSTALLATION.md) |
+
+## Entities are unavailable
+
+This is normal while the base is off. Otherwise look at **Connected**:
+
+- **Off:** check the **Bluetooth connection** switch. After several failures the waits
+  get longer, up to 15 minutes; press **Retry connection** to try at once.
+- **On, but no meat temperature:** if **Probe signal** is off, the base does not hear the
+  probe. Charge the probe or move the base closer.
+
+## The connection drops often
+
+Move the base or a proxy closer. Metal, such as a grill lid or an oven, blocks much of the
+signal. The base relays the probe, so the distance from the base to the adapter matters
+as much as that from the probe to the base.
+
+## The phone app cannot connect
+
+Home Assistant uses the only connection. Turn off the **Bluetooth connection** switch.
+
+## Battery level
+
+The thermometer reports a raw value, which is shown in the same four steps as in its own
+app. There is no percentage.
+
+## Collect information for an issue
+
+1. Turn on debug logging under **Settings > Devices & services > Sobczyk CS5225**, repeat
+   the problem and turn it off again. The log can contain Bluetooth addresses; remove
+   them.
+2. Choose three dots > **Download diagnostics**. The file has no address and contains the
+   last 50 notifications.

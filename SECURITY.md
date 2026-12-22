@@ -1,0 +1,29 @@
+# Security
+
+## Report a problem
+
+Use [private vulnerability reporting](https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/security/advisories/new).
+Do not open a public issue. Only the newest version gets fixes.
+
+## Security review
+
+Review of version 0.1.0-alpha.1, 2026-12-22. It covers the source code and automated
+tests; nobody has tried to attack a real device. No critical issues are known.
+
+| Area | Assessment |
+|---|---|
+| **Authentication and encryption** | The thermometer has none. Anyone within Bluetooth range can read the temperature, connect to it, and send it commands. The integration cannot change that. |
+| **Impersonation** | A device that copies the address and the format can send false temperatures. This cannot be detected. Do not let an automation that could cause harm depend on this thermometer alone. |
+| **Malformed data** | A notification with a wrong length, header or checksum is dropped and counted. Unknown frame types are ignored. The tests cover truncated, extended and altered data. |
+| **Input validation** | The options and the target have limits. Stored state is checked when it is loaded. |
+| **Unsafe writes** | The integration and the tools contain no commands. They only write the standard descriptor that enables notifications. The firmware update service is never touched. |
+| **Denial of service** | Another device can occupy the only connection. The integration waits longer after each failure, up to 15 minutes, and does not try at all while the thermometer is not heard. The log of received data is limited to 50 entries, and cooking samples to 10 minutes. |
+| **Connection abuse** | There is one connection per thermometer, and it is closed when the entry is unloaded or Home Assistant stops. |
+| **Diagnostics** | The Bluetooth address and the name of the entry are left out. If the address occurs in received data, it is replaced. |
+| **Identifiers** | Home Assistant stores the Bluetooth address, which it needs to connect. The last four characters appear in names. |
+| **Network** | The integration and the tools make no network requests. |
+| **Dependencies** | The integration installs no packages; it uses those that come with Home Assistant. The tools need `bleak` 3.1.0. PyPI listed no known vulnerabilities for `bleak`, `bleak-retry-connector` and `habluetooth` on the review date. |
+| **Release** | GitHub Actions are pinned to commits, except Home Assistant's hassfest, which has no versions. It runs with read access only. |
+
+Debug logs from Home Assistant can contain Bluetooth addresses. Remove them before you
+share a log.
