@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.coverage
+htmlcov/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Build output
+dist/
+
+# Bluetooth captures can identify a device; share them deliberately
+*.jsonl
+cs5225-capture*.txt
+*.btsnoop
+btsnoop_hci*
+*.pcap
+*.pcapng
+*.pklg
+/captures/
+
+# System and editor files
+.DS_Store
+.idea/
+.vscode/
