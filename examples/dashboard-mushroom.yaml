@@ -1,0 +1,33 @@
+# Optional card. Requires Mushroom from HACS: https://github.com/piitaya/lovelace-mushroom
+# Add it to a dashboard with Edit > Add card > Manual.
+type: vertical-stack
+cards:
+  - type: custom:mushroom-template-card
+    entity: sensor.sobczyk_cs5225_5301_meat_temperature
+    primary: >-
+      {% if has_value(entity) %}{{ states(entity, with_unit=True) }}{% else %}No reading{% endif %}
+    secondary: >-
+      {% set target = 'number.sobczyk_cs5225_5301_cooking_helper_target_temperature' %}
+      {% if has_value(target) %}Target {{ states(target, with_unit=True) }}{% else %}No target{% endif %}
+    icon: mdi:thermometer-probe
+    icon_color: >-
+      {% if is_state('binary_sensor.sobczyk_cs5225_5301_cooking_helper_target_reached', 'on') %}green
+      {% elif has_value(entity) %}orange{% else %}disabled{% endif %}
+    tap_action:
+      action: more-info
+  - type: custom:mushroom-chips-card
+    alignment: center
+    chips:
+      - type: entity
+        entity: binary_sensor.sobczyk_cs5225_5301_connected
+      - type: entity
+        entity: binary_sensor.sobczyk_cs5225_5301_probe_signal
+      - type: entity
+        entity: sensor.sobczyk_cs5225_5301_probe_battery
+      - type: entity
+        entity: sensor.sobczyk_cs5225_5301_cooking_helper_estimated_remaining_time
+  - type: custom:mushroom-entity-card
+    entity: switch.sobczyk_cs5225_5301_cooking_helper_cooking_session
+    name: Cooking session
+    tap_action:
+      action: toggle

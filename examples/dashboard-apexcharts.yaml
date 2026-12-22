@@ -1,0 +1,24 @@
+# Optional card. Requires ApexCharts Card from HACS:
+# https://github.com/RomRider/apexcharts-card
+# Add it to a dashboard with Edit > Add card > Manual.
+type: custom:apexcharts-card
+header:
+  show: true
+  title: Meat temperature
+  show_states: true
+  colorize_states: true
+graph_span: 6h
+yaxis:
+  - min: 0
+    max: ~100
+    decimals: 0
+series:
+  - entity: sensor.sobczyk_cs5225_5301_meat_temperature
+    name: Meat
+    color: "#d9480f"
+    stroke_width: 3
+  - entity: number.sobczyk_cs5225_5301_cooking_helper_target_temperature
+    name: Target
+    color: "#2b8a3e"
+    stroke_width: 2
+    curve: stepline

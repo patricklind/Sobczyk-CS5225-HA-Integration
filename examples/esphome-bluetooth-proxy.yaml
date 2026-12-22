@@ -1,0 +1,36 @@
+# ESPHome Bluetooth proxy with active connections, for the thermometer to connect
+# through. Place it near the kitchen or the grill. If you already use ESPHome
+# proxies with "active: true", you do not need this file.
+#
+# Needs wifi_ssid, wifi_password, api_key and ota_password in ESPHome's secrets.
+esphome:
+  name: bluetooth-proxy-kitchen
+  friendly_name: Bluetooth proxy kitchen
+
+esp32:
+  # Change to your board. It must have Bluetooth LE; the ESP32-S2 does not.
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+esp32_ble_tracker:
+  scan_parameters:
+    active: true
+
+bluetooth_proxy:
+  # Required: the thermometer only sends measurements over a connection.
+  active: true

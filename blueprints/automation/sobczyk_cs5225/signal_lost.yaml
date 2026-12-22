@@ -1,0 +1,69 @@
+blueprint:
+  name: "Sobczyk CS5225: signal lost while cooking"
+  description: >-
+    Do something when the connection to the base, or the signal from the probe, is
+    lost during a cooking session. The variable "problem" is "connection" or "probe".
+  domain: automation
+  source_url: https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/blob/main/blueprints/automation/sobczyk_cs5225/signal_lost.yaml
+  input:
+    session:
+      name: Cooking session
+      description: The "Cooking session" switch of the cooking helper.
+      selector:
+        entity:
+          filter:
+            - integration: sobczyk_cs5225
+              domain: switch
+    connected:
+      name: Connected
+      description: The "Connected" sensor of the thermometer.
+      selector:
+        entity:
+          filter:
+            - integration: sobczyk_cs5225
+              domain: binary_sensor
+              device_class: connectivity
+    probe_signal:
+      name: Probe signal
+      description: The "Probe signal" sensor of the thermometer.
+      selector:
+        entity:
+          filter:
+            - integration: sobczyk_cs5225
+              domain: binary_sensor
+              device_class: connectivity
+    delay:
+      name: Wait
+      description: How long the signal must be gone.
+      default:
+        minutes: 2
+      selector:
+        duration:
+    actions:
+      name: Actions
+      selector:
+        action:
+
+triggers:
+  - trigger: state
+    id: connection
+    entity_id: !input connected
+    from: "on"
+    to: "off"
+    for: !input delay
+  - trigger: state
+    id: probe
+    entity_id: !input probe_signal
+    from: "on"
+    to: "off"
+    for: !input delay
+
+conditions:
+  - condition: state
+    entity_id: !input session
+    state: "on"
+
+variables:
+  problem: "{{ trigger.id }}"
+
+actions: !input actions
