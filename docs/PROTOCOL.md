@@ -75,6 +75,10 @@ The offset of 50 leaves room for temperatures down to −50 °C. No temperature 
 has been captured from any device. The resolution is 1 °C, and the value is always in
 Celsius, whatever the display shows.
 
+The food type probably follows the choice of meat on the base. The CS5225 sent 7 with an
+alarm of 77 °C and 0 with 52 °C, and the manual lists seven kinds of meat and a program.
+Which number is which is unknown, so it is only in the diagnostics.
+
 ### Base, type `0F`
 
 | Byte | Content | Evidence |
@@ -82,7 +86,7 @@ Celsius, whatever the display shows.
 | 4–5 | Timer in seconds; 300 when idle | CS5225 (300), meaning from Same family |
 | 6 | Battery, raw | CS5225 (present), meaning from App |
 | 7, bit 0 | Display shows Fahrenheit | App |
-| 7, bit 1 | Sound on | App |
+| 7, bit 1 | Sound on | CS5225 (follows the command), meaning from App |
 | 7, bit 2 | Probe pairing | App |
 | 7, bit 3 | Timer running | Same family |
 | 7, bits 4–5 | "Probe mode" | App |
@@ -149,8 +153,9 @@ and to stop an alarm:
 turns it off, with the timer at 300 seconds. To stop an alarm, bits 3 and 6 are cleared.
 
 The source is the same. There, the sound and the unit are confirmed on the related
-thermometer; stopping an alarm comes from reading the app and is not confirmed. **None of
-this has been tested on a CS5225.** The app repeats the stop command up to 6 times. This
+thermometer; stopping an alarm comes from reading the app and is not confirmed. A CS5225
+accepted the sound command and reported each change. **The unit and stopping an alarm have
+not been tested on one.** The app repeats the stop command up to 6 times. This
 project sends it once and reports an error if the alarm goes on.
 
 The timer is left out: starting it made the related base beep at once, and its use is

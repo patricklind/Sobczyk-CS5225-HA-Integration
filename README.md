@@ -41,7 +41,7 @@ flowchart LR
 |---|---|
 | Meat temperature | Whole degrees |
 | Alarm temperature on base (number) | The alarm of the base. You can change it, 1–100 °C |
-| Alarm sound on base (switch) | **Experimental.** Whether the base may make sounds |
+| Alarm sound on base (switch) | Whether the base may make sounds |
 | Stop alarm on base (button) | **Experimental.** Available while the alarm sounds |
 | Display unit on base (select) | **Experimental.** Celsius or Fahrenheit on its display |
 | Alarm sounding | Whether the base beeps |
@@ -101,8 +101,8 @@ Bluetooth proxy that allows connections.
 
 - The base accepts one connection. While Home Assistant uses it, the phone app cannot
   connect. Turn off the "Bluetooth connection" switch to release it.
-- The sound, the unit and stopping an alarm have not been tested on a CS5225. The first two
-  worked on a thermometer of the same family; stopping an alarm comes from the vendor app.
+- Changing the unit and stopping an alarm have not been tested on a CS5225. The first worked
+  on a thermometer of the same family; stopping an alarm comes from the vendor app.
   Home Assistant shows an error if the base does not confirm a change.
 - The thermometer has no ambient sensor and reports no battery percentage, charging state
   or usable firmware version, so there are no entities for them.
