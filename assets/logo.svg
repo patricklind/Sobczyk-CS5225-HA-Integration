@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 256" role="img" aria-label="Sobczyk CS5225 for Home Assistant">
+<rect x="8" y="8" width="240" height="240" rx="56" fill="#9b2c1f"/>
+<path d="M44 158c0-46 38-84 88-84 46 0 80 26 80 60 0 40-40 62-92 62-46 0-76-10-76-38z" fill="#f3c9a8"/>
+<path d="M66 156c0-34 28-60 66-60 34 0 58 17 58 39 0 27-30 41-70 41-34 0-54-5-54-20z" fill="#d9694f"/>
+<path d="M206 40 118 138" stroke="#fff" stroke-width="16" stroke-linecap="round"/>
+<path d="M206 40 178 71" stroke="#2b2b2b" stroke-width="28" stroke-linecap="round"/>
+<circle cx="118" cy="138" r="7" fill="#fff"/>
+<g font-family="Inter, Helvetica, Arial, sans-serif" fill="#9b2c1f"><text x="286" y="122" font-size="76" font-weight="700">CS5225</text>
+<text x="288" y="184" font-size="40" fill="#777">for Home Assistant</text></g></svg>

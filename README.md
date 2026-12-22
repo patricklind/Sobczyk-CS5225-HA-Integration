@@ -1,46 +1,92 @@
 # Sobczyk CS5225 for Home Assistant
 
-Local Bluetooth integration for the Sobczyk CS5225 meat thermometer. No phone app, cloud
-or account.
+![Sobczyk CS5225 for Home Assistant](assets/logo.svg)
 
-> **Experimental.** The data format is confirmed on a physical CS5225, but the integration
-> itself has not yet been tested with one. See
+`sobczyk_cs5225` is a Home Assistant custom integration that reads the Sobczyk CS5225 meat
+thermometer directly over Bluetooth. No phone app, cloud or account.
+
+> [!WARNING]
+> **Experimental (0.1.0-alpha.1).** The data format is confirmed on a physical CS5225, but
+> the integration itself has not yet been tested with one. See
 > [what is verified](docs/HARDWARE_VALIDATION.md). Keep another thermometer at hand when
 > food safety depends on it.
 
-## What you get
+> [!IMPORTANT]
+> **Reporting a problem:** open an [issue](https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/issues)
+> with the integration and Home Assistant versions, your Bluetooth adapter or proxy, and
+> the file from **Settings → Devices & services → Sobczyk CS5225 → three-dot menu →
+> Download diagnostics**. The file contains no Bluetooth address. Debug logs can; remove
+> it before you post one.
+
+## Overview
+
+```mermaid
+flowchart LR
+    P["Probe"] --> B["Base<br/>JOYBIBIQ"]
+    B -->|Bluetooth| A["Adapter or<br/>ESPHome proxy"]
+    A --> I["sobczyk_cs5225"]
+    I --> T["Thermometer entities"]
+    I --> C["Cooking helper entities"]
+```
+
+> [!NOTE]
+> Data only goes from the thermometer to Home Assistant. The integration never sends
+> commands.
+
+## Features
 
 **From the thermometer**
 
-- Meat temperature, in whole degrees
-- Alarm temperature set on the base, and whether the alarm sounds
-- Battery level of the probe and the base: low, medium, high or full
-- Connection to the base, and signal from the probe
+| Entity | Shows |
+|---|---|
+| Meat temperature | Whole degrees |
+| Alarm temperature on base | The alarm set with the buttons on the base |
+| Alarm sounding | Whether the base beeps |
+| Probe battery, base battery | Low, medium, high or full |
+| Connected, probe signal | Whether the base and the probe can be heard |
+| Bluetooth connection (switch) | Turn it off to use the phone app |
 
 **Calculated by Home Assistant**, on a separate "cooking helper" device that you can turn
 off
 
-- Target temperature, with optional presets for poultry, minced meat, whole cuts, fish and
-  leftovers
-- Cooking session with duration, progress, lowest and highest temperature
-- Rate of change, and an estimate of the remaining time
+| Entity | Shows |
+|---|---|
+| Target temperature, cooking preset | Your target, or one for poultry, minced meat, whole cuts, fish or leftovers |
+| Cooking session (switch) | Starts and ends a session |
+| Duration, progress, session minimum and maximum | The current session |
+| Temperature change rate | Degrees per minute, negative while cooling |
+| Estimated remaining time | An estimate that assumes a steady rate |
 
-The estimate assumes that the temperature keeps rising at the same rate. It does not
-guarantee that food is safe. The presets are the USDA's safe minimum temperatures; whole
-cuts also need three minutes of rest.
+> [!CAUTION]
+> The estimate does not guarantee that food is safe. The presets are the USDA's safe
+> minimum temperatures; whole cuts also need three minutes of rest.
 
-## Install
+## Quick start
 
-You need Home Assistant 2026.10 or newer, and a Bluetooth adapter or an ESPHome Bluetooth
-proxy that allows connections.
+You need Home Assistant **2026.10.0 or newer**, and a Bluetooth adapter or an ESPHome
+Bluetooth proxy that allows connections.
 
-1. In HACS, add `https://github.com/patricklind/Sobczyk-CS5225-HA-Integration` as a custom repository of type
-   **Integration**, download it and restart Home Assistant.
-2. Turn on the base, take the probe out and close the phone app.
-3. Add the discovered thermometer under **Settings > Devices & services**.
+### 1. Install with HACS
 
-[Installation](docs/INSTALLATION.md) also covers manual installation, updates, dashboards,
-automations and blueprints.
+1. Open **HACS**, then three-dot menu → **Custom repositories**.
+2. Add `https://github.com/patricklind/Sobczyk-CS5225-HA-Integration` with the type **Integration**.
+3. Install **Sobczyk CS5225**. While only pre-releases exist, choose **Need a different
+   version?** if HACS offers none.
+4. Restart Home Assistant.
+
+### 2. Add the thermometer
+
+1. Turn on the base, take the probe out and close the phone app.
+2. Go to **Settings → Devices & services** and add the discovered **Sobczyk CS5225**.
+
+### 3. Add a dashboard and notifications
+
+- [Dashboard](examples/dashboard.yaml) with built-in cards, also
+  [in Danish](examples/dashboard.da.yaml)
+- [Automations](examples/automations.yaml) and three
+  [blueprints](docs/INSTALLATION.md#dashboard-automations-and-blueprints)
+
+[Installation](docs/INSTALLATION.md) also covers manual installation, updates and options.
 
 ## Known limitations
 
