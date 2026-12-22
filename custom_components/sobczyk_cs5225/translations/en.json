@@ -38,16 +38,11 @@
           "stale_after": "Data expires after"
         },
         "data_description": {
-          "cooking_enabled": "Adds a separate device with a target, a cooking session and estimates. Everything on it is calculated by Home Assistant.",
+          "cooking_enabled": "Adds a target, a cooking session and estimates. They are calculated by Home Assistant and do not change the thermometer.",
           "connection_timeout": "How long one connection attempt may take.",
           "stale_after": "Readings become unavailable, and the connection is renewed, when nothing new has arrived for this long."
         }
       }
-    }
-  },
-  "device": {
-    "cooking": {
-      "name": "{name} cooking helper"
     }
   },
   "entity": {
@@ -62,7 +57,7 @@
         "name": "Connected"
       },
       "cooking_target_reached": {
-        "name": "Target reached"
+        "name": "Cooking helper: target reached"
       },
       "probe_battery_low": {
         "name": "Probe battery low"
@@ -73,20 +68,23 @@
     },
     "button": {
       "reset_session": {
-        "name": "Reset cooking session"
+        "name": "Cooking helper: reset cooking session"
       },
       "retry_connection": {
         "name": "Retry connection"
       }
     },
     "number": {
+      "base_alarm": {
+        "name": "Set alarm temperature on base"
+      },
       "cooking_target": {
-        "name": "Target temperature"
+        "name": "Cooking helper: target temperature"
       }
     },
     "select": {
       "cooking_preset": {
-        "name": "Cooking preset",
+        "name": "Cooking helper: cooking preset",
         "state": {
           "custom": "Custom",
           "poultry": "Poultry",
@@ -114,13 +112,13 @@
         }
       },
       "cooking_duration": {
-        "name": "Cooking duration"
+        "name": "Cooking helper: cooking duration"
       },
       "cooking_progress": {
-        "name": "Cooking progress"
+        "name": "Cooking helper: cooking progress"
       },
       "cooking_remaining": {
-        "name": "Estimated remaining time"
+        "name": "Cooking helper: estimated remaining time"
       },
       "last_communication": {
         "name": "Last communication"
@@ -138,13 +136,13 @@
         }
       },
       "session_maximum": {
-        "name": "Session maximum"
+        "name": "Cooking helper: session maximum"
       },
       "session_minimum": {
-        "name": "Session minimum"
+        "name": "Cooking helper: session minimum"
       },
       "temperature_rate": {
-        "name": "Temperature change rate"
+        "name": "Cooking helper: temperature change rate"
       }
     },
     "switch": {
@@ -152,11 +150,17 @@
         "name": "Bluetooth connection"
       },
       "cooking_session": {
-        "name": "Cooking session"
+        "name": "Cooking helper: cooking session"
       }
     }
   },
   "exceptions": {
+    "alarm_not_confirmed": {
+      "message": "The base did not confirm the new alarm temperature. Check the alarm on its display."
+    },
+    "alarm_not_connected": {
+      "message": "The thermometer is not connected, so the alarm was not changed."
+    },
     "no_connectable_adapter": {
       "message": "No Bluetooth adapter or proxy that allows connections is available."
     }

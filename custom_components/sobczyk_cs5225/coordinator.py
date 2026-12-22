@@ -1,14 +1,17 @@
 """Coordinators for the Sobczyk CS5225 integration."""
 
+import asyncio
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 import logging
 from typing import Final
 
+from bleak.exc import BleakError
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_ADDRESS
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
@@ -22,14 +25,17 @@ from .const import (
     DOMAIN,
 )
 from .cooking import CookingTracker
+from .exceptions import SobczykError
 from .models import BaseFrame, Frame, ProbeFrame, ThermometerData
-from .protocol import TYPE_PROBE_1
+from .protocol import TYPE_PROBE_1, build_alarm_command
 from .store import EntryStore
 
 _LOGGER = logging.getLogger(__name__)
 
 STALE_CHECK_INTERVAL: Final = timedelta(seconds=15)
 COOKING_UPDATE_INTERVAL: Final = timedelta(seconds=30)
+# The thermometer reports the new alarm temperature when it has accepted it.
+ALARM_CONFIRM_TIMEOUT: Final = 10
 
 SECTION_CONNECTION: Final = "connection_enabled"
 SECTION_COOKING: Final = "cooking"
@@ -63,6 +69,7 @@ class ThermometerCoordinator(DataUpdateCoordinator[ThermometerData]):
             seconds=entry.options.get(CONF_STALE_AFTER, DEFAULT_STALE_AFTER)
         )
         self._freshness = (False, False)
+        self._command_lock = asyncio.Lock()
         self.connection = ThermometerConnection(
             hass,
             self.address,
@@ -111,6 +118,37 @@ class ThermometerCoordinator(DataUpdateCoordinator[ThermometerData]):
         self.connection.set_enabled(enabled)
         self._store.set(SECTION_CONNECTION, enabled)
         self.async_update_listeners()
+
+    async def async_set_alarm_temperature(self, value: int) -> None:
+        """Set the alarm on the base, and wait until the base reports it."""
+        async with self._command_lock:
+            if (probe := self.data.probe) is None or not self.probe_fresh:
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN, translation_key="alarm_not_connected"
+                )
+            if probe.alarm_temperature == value:
+                return
+            confirmed = asyncio.Event()
+
+            @callback
+            def _check() -> None:
+                if self.data.probe and self.data.probe.alarm_temperature == value:
+                    confirmed.set()
+
+            unsubscribe = self.async_add_listener(_check)
+            try:
+                await self.connection.async_send_command(
+                    build_alarm_command(probe, value)
+                )
+                async with asyncio.timeout(ALARM_CONFIRM_TIMEOUT):
+                    await confirmed.wait()
+            except (BleakError, TimeoutError, EOFError, SobczykError) as err:
+                _LOGGER.debug("Setting the alarm failed: %r", err)
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN, translation_key="alarm_not_confirmed"
+                ) from err
+            finally:
+                unsubscribe()
 
     @callback
     def _handle_frames(self, frames: list[Frame]) -> None:

@@ -8,7 +8,7 @@ from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_ADDRESS
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 import pytest
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
@@ -106,22 +106,56 @@ async def test_no_deprecated_calls(
     assert "Detected that custom integration" not in caplog.text
 
 
-async def test_devices(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
-    devices = dr.async_entries_for_config_entry(dr.async_get(hass), loaded.entry_id)
-    by_type = {device.entry_type: device for device in devices}
-    assert len(devices) == 2
-    physical, cooking = by_type[None], by_type[dr.DeviceEntryType.SERVICE]
-    assert (physical.manufacturer, physical.model) == ("Sobczyk", "CS5225")
-    assert cooking.via_device_id == physical.id
+async def test_everything_is_on_one_device(
+    hass: HomeAssistant, loaded: MockConfigEntry
+) -> None:
+    (device,) = dr.async_entries_for_config_entry(dr.async_get(hass), loaded.entry_id)
+    assert (device.manufacturer, device.model) == ("Sobczyk", "CS5225")
+    entities = er.async_entries_for_config_entry(er.async_get(hass), loaded.entry_id)
+    assert {entity.device_id for entity in entities} == {device.id}
 
 
-async def test_cooking_device_goes_away_with_the_option(
+@pytest.mark.parametrize("enabled", [True, False])
+async def test_separate_cooking_device_is_merged(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    thermometer: FakeThermometer,
+    enabled: bool,
+) -> None:
+    """An installation from before the devices were merged keeps its entities."""
+    hass.config_entries.async_update_entry(entry, options={"cooking_enabled": enabled})
+    devices, entities = dr.async_get(hass), er.async_get(hass)
+    old = devices.async_get_or_create(
+        config_entry_id=entry.entry_id, identifiers={(DOMAIN, f"{ADDRESS}_cooking")}
+    )
+    target = entities.async_get_or_create(
+        "number",
+        DOMAIN,
+        f"{ADDRESS}_cooking_target",
+        config_entry=entry,
+        device_id=old.id,
+        suggested_object_id="my_target",
+    )
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    (device,) = dr.async_entries_for_config_entry(devices, entry.entry_id)
+    assert device.id != old.id
+    moved = entities.async_get(target.entity_id)
+    if enabled:
+        assert moved is not None
+        assert moved.device_id == device.id
+    else:
+        assert moved is None
+
+
+async def test_cooking_entities_go_away_with_the_option(
     hass: HomeAssistant, loaded: MockConfigEntry
 ) -> None:
     hass.config_entries.async_update_entry(loaded, options={"cooking_enabled": False})
     await hass.async_block_till_done()
-    devices = dr.async_entries_for_config_entry(dr.async_get(hass), loaded.entry_id)
-    assert [device.entry_type for device in devices] == [None]
+    entities = er.async_entries_for_config_entry(er.async_get(hass), loaded.entry_id)
+    assert entities
+    assert not [entity for entity in entities if "_cooking_" in entity.unique_id]
     assert hass.states.get("switch.sobczyk_cs5225_5301_bluetooth_connection")
 
 

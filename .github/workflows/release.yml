@@ -1,40 +1,74 @@
 name: Release
 
+# Publishes the version in manifest.json as soon as it is on main and has no tag yet.
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: release
+
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      new: ${{ steps.version.outputs.new }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: version
+        run: |
+          tag="v$(jq -er .version custom_components/sobczyk_cs5225/manifest.json)"
+          found="$(git ls-remote --tags origin "refs/tags/$tag")"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "new=$([[ -z "$found" ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
   tests:
+    needs: version
+    if: needs.version.outputs.new == 'true'
     uses: ./.github/workflows/tests.yml
   lint:
+    needs: version
+    if: needs.version.outputs.new == 'true'
     uses: ./.github/workflows/lint.yml
   hassfest:
+    needs: version
+    if: needs.version.outputs.new == 'true'
     uses: ./.github/workflows/hassfest.yml
   hacs:
+    needs: version
+    if: needs.version.outputs.new == 'true'
     uses: ./.github/workflows/hacs.yml
+    with:
+      # Topics are a repository setting and do not affect the package.
+      ignore: topics
 
   release:
-    needs: [tests, lint, hassfest, hacs]
+    needs: [version, tests, lint, hassfest, hacs]
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Build
-        run: python3 scripts/build_release.py --tag "$GITHUB_REF_NAME"
-      - name: Publish
+        run: python3 scripts/build_release.py --tag "$TAG"
+      - name: Tag and publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           # A version with a suffix, such as 0.1.0-alpha.1, is a pre-release.
           flags=()
-          if [[ "$GITHUB_REF_NAME" == *-* ]]; then flags+=(--prerelease); fi
-          gh release create "$GITHUB_REF_NAME" dist/sobczyk_cs5225.zip \
-            --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" \
-            --notes-file dist/release-notes.md --verify-tag "${flags[@]}"
+          if [[ "$TAG" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$TAG" dist/sobczyk_cs5225.zip \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" \
+            --notes-file dist/release-notes.md "${flags[@]}"

@@ -5,7 +5,6 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import (
     CONNECTION_BLUETOOTH,
-    DeviceEntryType,
     DeviceInfo,
 )
 from homeassistant.helpers.entity import EntityDescription
@@ -20,13 +19,13 @@ def thermometer_identifier(entry: SobczykConfigEntry) -> tuple[str, str]:
     return (DOMAIN, entry.data[CONF_ADDRESS])
 
 
-def cooking_identifier(entry: SobczykConfigEntry) -> tuple[str, str]:
-    """Return the device identifier of the cooking helper."""
-    return (DOMAIN, f"{entry.data[CONF_ADDRESS]}_cooking")
+def cooking_unique_id(entry: SobczykConfigEntry, key: str) -> str:
+    """Return the unique ID of a cooking helper entity."""
+    return f"{entry.data[CONF_ADDRESS]}_cooking_{key}"
 
 
 def register_thermometer(hass: HomeAssistant, entry: SobczykConfigEntry) -> None:
-    """Register the thermometer, so the cooking helper can refer to it."""
+    """Register the thermometer, which all entities belong to."""
     dr.async_get(hass).async_get_or_create(
         config_entry_id=entry.entry_id,
         connections={(CONNECTION_BLUETOOTH, entry.data[CONF_ADDRESS])},
@@ -55,7 +54,11 @@ class ThermometerEntity(CoordinatorEntity[ThermometerCoordinator]):
 
 
 class CookingEntity(CoordinatorEntity[CookingCoordinator]):
-    """An entity calculated by Home Assistant, on its own service device."""
+    """An entity calculated by Home Assistant.
+
+    It is on the same device as the thermometer. Its name says "Cooking helper", so
+    that nobody takes it for a function of the hardware.
+    """
 
     _attr_has_entity_name = True
 
@@ -66,21 +69,8 @@ class CookingEntity(CoordinatorEntity[CookingCoordinator]):
         super().__init__(coordinator)
         entry = coordinator.config_entry
         self.entity_description = description
-        self._attr_unique_id = f"{entry.data[CONF_ADDRESS]}_cooking_{description.key}"
-        self._attr_device_info = DeviceInfo(
-            entry_type=DeviceEntryType.SERVICE,
-            identifiers={cooking_identifier(entry)},
-            # Shown on the device page, next to controls that look like hardware.
-            model="Runs in Home Assistant only, does not change the base",
-            translation_key="cooking",
-            translation_placeholders={"name": entry.title},
-            # Registered in async_setup_entry, before the platforms.
-            via_device_id=dr.async_get_device_id_by_identifier(
-                coordinator.hass,
-                thermometer_identifier(entry),
-                config_entry_id=entry.entry_id,
-            ),
-        )
+        self._attr_unique_id = cooking_unique_id(entry, description.key)
+        self._attr_device_info = DeviceInfo(identifiers={thermometer_identifier(entry)})
 
     @property
     def available(self) -> bool:

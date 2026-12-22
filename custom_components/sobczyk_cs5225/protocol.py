@@ -1,7 +1,7 @@
-"""Decoder for the JOYBIBIQ frame format used by the Sobczyk CS5225.
+"""The JOYBIBIQ frame format used by the Sobczyk CS5225.
 
-This module has no Home Assistant or Bluetooth dependencies. It only decodes
-data sent by the thermometer; it deliberately contains no way to build commands.
+This module has no Home Assistant or Bluetooth dependencies. It decodes data sent
+by the thermometer and builds one command, which sets the alarm temperature.
 
 Evidence for every field is recorded in docs/PROTOCOL.md.
 """
@@ -22,8 +22,12 @@ from .models import (
 
 NOTIFY_CHARACTERISTIC_UUID: Final = "000084cf-f7e3-55b4-6c4c-9fd140100a17"
 
+SERVICE_UUID: Final = "01020304-0506-1000-8000-00805f9b34fb"
+COMMAND_CHARACTERISTIC_UUID: Final = "000084cf-f7e3-55b4-6c4c-9fd140100a16"
+
 FRAME_LENGTH: Final = 10
 FRAME_HEADER: Final = bytes((0xCC, 0xDD, FRAME_LENGTH))
+COMMAND_HEADER: Final = bytes((0xCC, 0xAA, FRAME_LENGTH))
 
 TYPE_PROBE_1: Final = 0x01
 TYPE_PROBE_2: Final = 0x02
@@ -31,6 +35,11 @@ TYPE_BASE: Final = 0x0F
 TYPE_VERSION: Final = 0xFF
 
 TEMPERATURE_OFFSET: Final = 50
+# Reported battery values are this much lower than those in commands.
+_BATTERY_OFFSET: Final = 122
+
+ALARM_MIN: Final = 1
+ALARM_MAX: Final = 100
 
 # Raw bytes at or above which the vendor app shows full, high and medium.
 _PROBE_BATTERY_STEPS: Final = (138, 120, 90)
@@ -86,6 +95,27 @@ def decode_notification(data: bytes) -> list[Frame]:
         decode_frame(data[start : start + FRAME_LENGTH])
         for start in range(0, len(data), FRAME_LENGTH)
     ]
+
+
+def build_alarm_command(probe: ProbeFrame, alarm_temperature: int) -> bytes:
+    """Return the command that sets the alarm temperature of a probe.
+
+    The command repeats the latest report from the probe, as the vendor app does,
+    so that nothing but the alarm temperature changes.
+    """
+    if not ALARM_MIN <= alarm_temperature <= ALARM_MAX:
+        raise ValueError(f"alarm temperature out of range: {alarm_temperature}")
+    body = COMMAND_HEADER + bytes(
+        (
+            probe.probe,
+            probe.temperature + TEMPERATURE_OFFSET,
+            (probe.battery_raw + _BATTERY_OFFSET) & 0xFF,
+            probe.food_type,
+            alarm_temperature + TEMPERATURE_OFFSET,
+            probe.status & 0xF0,
+        )
+    )
+    return body + bytes((checksum(body),))
 
 
 def _battery_level(raw: int, steps: tuple[int, int, int]) -> BatteryLevel:

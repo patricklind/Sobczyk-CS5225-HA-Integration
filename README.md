@@ -30,8 +30,8 @@ flowchart LR
 ```
 
 > [!NOTE]
-> Data only goes from the thermometer to Home Assistant. The integration never sends
-> commands.
+> The integration sends nothing to the thermometer on its own. The only command sets the
+> alarm on the base, when you change it.
 
 ## Features
 
@@ -40,14 +40,15 @@ flowchart LR
 | Entity | Shows |
 |---|---|
 | Meat temperature | Whole degrees |
-| Alarm temperature on base | The alarm set with the buttons on the base |
+| Alarm temperature on base | The alarm that the base uses |
+| Set alarm temperature on base (number) | **Experimental.** Changes that alarm, 1–100 °C |
 | Alarm sounding | Whether the base beeps |
 | Probe battery, base battery | Low, medium, high or full |
 | Connected, probe signal | Whether the base and the probe can be heard |
 | Bluetooth connection (switch) | Turn it off to use the phone app |
 
-**Calculated by Home Assistant**, on a separate "cooking helper" device that you can turn
-off
+**Calculated by Home Assistant**, with names that start with "Cooking helper". You can turn
+them off in the options.
 
 | Entity | Shows |
 |---|---|
@@ -59,8 +60,8 @@ off
 
 > [!NOTE]
 > The cooking helper does not change anything on the thermometer. If you set a target of
-> 74 °C, the alarm on the base stays where its buttons put it, and the base does not beep at
-> your target. Use a [notification](examples/automations.yaml) for that.
+> 74 °C, the alarm on the base stays where it was. Set that one separately, or use a
+> [notification](examples/automations.yaml).
 
 > [!CAUTION]
 > The estimate does not guarantee that food is safe. The presets are the USDA's safe
@@ -75,8 +76,8 @@ Bluetooth proxy that allows connections.
 
 1. Open **HACS**, then three-dot menu → **Custom repositories**.
 2. Add `https://github.com/patricklind/Sobczyk-CS5225-HA-Integration` with the type **Integration**.
-3. Install **Sobczyk CS5225**. Until the first release, HACS shows a commit instead of a
-   version number.
+3. Install **Sobczyk CS5225**. While all releases are pre-releases, HACS shows a commit
+   instead of a version number.
 4. Restart Home Assistant.
 
 ### 2. Add the thermometer
@@ -97,7 +98,9 @@ Bluetooth proxy that allows connections.
 
 - The base accepts one connection. While Home Assistant uses it, the phone app cannot
   connect. Turn off the "Bluetooth connection" switch to release it.
-- The alarm on the base can be read but not changed. The integration never sends commands.
+- Setting the alarm on the base has not been tested on a CS5225. The command worked on a
+  thermometer of the same family. Home Assistant shows an error if the base does not
+  confirm the new value.
 - The thermometer has no ambient sensor and reports no battery percentage, charging state
   or usable firmware version, so there are no entities for them.
 - Battery levels and most alarm and signal states come from documentation of the same

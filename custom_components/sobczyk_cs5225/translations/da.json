@@ -38,16 +38,11 @@
           "stale_after": "Data udløber efter"
         },
         "data_description": {
-          "cooking_enabled": "Tilføjer en særskilt enhed med måltemperatur, tilberedningsforløb og estimater. Alt på den beregnes af Home Assistant.",
+          "cooking_enabled": "Tilføjer måltemperatur, tilberedningsforløb og estimater. De beregnes af Home Assistant og ændrer ikke noget på termometeret.",
           "connection_timeout": "Hvor længe ét forsøg på at oprette forbindelse må tage.",
           "stale_after": "Målinger bliver utilgængelige, og forbindelsen fornyes, når der ikke er kommet nyt i så lang tid."
         }
       }
-    }
-  },
-  "device": {
-    "cooking": {
-      "name": "{name} madlavningshjælper"
     }
   },
   "entity": {
@@ -62,7 +57,7 @@
         "name": "Forbundet"
       },
       "cooking_target_reached": {
-        "name": "Måltemperatur nået"
+        "name": "Madlavningshjælper: måltemperatur nået"
       },
       "probe_battery_low": {
         "name": "Lavt probebatteri"
@@ -73,20 +68,23 @@
     },
     "button": {
       "reset_session": {
-        "name": "Nulstil tilberedningsforløb"
+        "name": "Madlavningshjælper: nulstil tilberedningsforløb"
       },
       "retry_connection": {
         "name": "Prøv forbindelsen igen"
       }
     },
     "number": {
+      "base_alarm": {
+        "name": "Indstil alarmtemperatur på basen"
+      },
       "cooking_target": {
-        "name": "Måltemperatur"
+        "name": "Madlavningshjælper: måltemperatur"
       }
     },
     "select": {
       "cooking_preset": {
-        "name": "Forvalg",
+        "name": "Madlavningshjælper: forvalg",
         "state": {
           "custom": "Brugerdefineret",
           "poultry": "Fjerkræ",
@@ -114,13 +112,13 @@
         }
       },
       "cooking_duration": {
-        "name": "Tilberedningstid"
+        "name": "Madlavningshjælper: tilberedningstid"
       },
       "cooking_progress": {
-        "name": "Tilberedningsstatus"
+        "name": "Madlavningshjælper: tilberedningsstatus"
       },
       "cooking_remaining": {
-        "name": "Anslået resterende tid"
+        "name": "Madlavningshjælper: anslået resterende tid"
       },
       "last_communication": {
         "name": "Seneste kommunikation"
@@ -138,13 +136,13 @@
         }
       },
       "session_maximum": {
-        "name": "Maksimum i forløbet"
+        "name": "Madlavningshjælper: maksimum i forløbet"
       },
       "session_minimum": {
-        "name": "Minimum i forløbet"
+        "name": "Madlavningshjælper: minimum i forløbet"
       },
       "temperature_rate": {
-        "name": "Temperaturændring pr. minut"
+        "name": "Madlavningshjælper: temperaturændring pr. minut"
       }
     },
     "switch": {
@@ -152,11 +150,17 @@
         "name": "Bluetooth-forbindelse"
       },
       "cooking_session": {
-        "name": "Tilberedningsforløb"
+        "name": "Madlavningshjælper: tilberedningsforløb"
       }
     }
   },
   "exceptions": {
+    "alarm_not_confirmed": {
+      "message": "Basen bekræftede ikke den nye alarmtemperatur. Kontrollér alarmen på dens display."
+    },
+    "alarm_not_connected": {
+      "message": "Termometeret er ikke forbundet, så alarmen blev ikke ændret."
+    },
     "no_connectable_adapter": {
       "message": "Der er ingen tilgængelig Bluetooth-adapter eller -proxy, der tillader forbindelser."
     }

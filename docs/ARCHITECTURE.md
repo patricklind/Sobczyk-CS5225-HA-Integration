@@ -13,7 +13,7 @@ Advertisement ──► Home Assistant Bluetooth ──► ThermometerConnection
 
 | File | Responsibility |
 |---|---|
-| `protocol.py`, `models.py` | Decode frames. No Bluetooth, no Home Assistant, no commands. |
+| `protocol.py`, `models.py` | Decode frames and build the alarm command. No Bluetooth, no Home Assistant. |
 | `bluetooth.py` | Connect, subscribe, reconnect, clean up |
 | `coordinator.py` | Hold the latest data and tell the entities |
 | `cooking.py` | Calculate sessions, rates and estimates. Knows nothing about Bluetooth. |
@@ -27,19 +27,20 @@ Advertisement ──► Home Assistant Bluetooth ──► ThermometerConnection
 **An active connection.** The thermometer puts no measurements in its advertisements.
 The integration only connects when it is heard, and it never scans by itself.
 
-**Push instead of polling.** Data arrives as notifications. Nothing is ever requested,
+**Push instead of polling.** Data arrives as notifications. Nothing is requested,
 so the integration causes no extra radio traffic while connected.
 
 **Discovery by name.** `JOYBIBIQ` is all the device offers. Setup therefore connects once
 and requires a valid probe or base frame before it creates anything. Another product with
 the same name but another format is rejected.
 
-**Nothing is written.** The integration enables notifications, which writes the standard
-Bluetooth descriptor. It contains no command frames. The alarm temperature on the base
-can therefore be shown but not changed.
+**One command.** The integration enables notifications, which writes the standard
+Bluetooth descriptor. The only command sets the alarm temperature. It is sent once, when a
+user changes the entity, and counts as done when the base reports the new value. The rest of
+the command repeats the latest report, as the app does.
 
-**Two devices in Home Assistant.** Values from the hardware belong to the thermometer.
-Everything calculated belongs to a separate "cooking helper", which can be turned off.
+**One device in Home Assistant.** The names of calculated entities start with "Cooking
+helper", so that they are not taken for functions of the hardware. They can be turned off.
 
 **Setup succeeds while the thermometer is off,** because that is its normal state between
 meals. Its entities are then unavailable.

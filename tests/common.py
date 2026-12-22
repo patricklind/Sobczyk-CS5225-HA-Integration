@@ -15,7 +15,9 @@ from homeassistant.components.bluetooth import async_get_advertisement_callback
 from homeassistant.core import HomeAssistant
 
 from custom_components.sobczyk_cs5225.protocol import (
+    COMMAND_CHARACTERISTIC_UUID,
     NOTIFY_CHARACTERISTIC_UUID,
+    SERVICE_UUID,
     checksum,
 )
 
@@ -117,11 +119,14 @@ class FakeThermometer:
         if self.error is not None:
             raise self.error
         client = MagicMock()
-        characteristic = MagicMock(properties=["notify"])
+        characteristics = {
+            NOTIFY_CHARACTERISTIC_UUID: MagicMock(properties=["notify"]),
+            COMMAND_CHARACTERISTIC_UUID: MagicMock(
+                properties=["write-without-response"], service_uuid=SERVICE_UUID
+            ),
+        }
         client.services.get_characteristic.side_effect = lambda uuid: (
-            characteristic
-            if self.has_characteristic and uuid == NOTIFY_CHARACTERISTIC_UUID
-            else None
+            characteristics.get(uuid) if self.has_characteristic else None
         )
 
         async def _start_notify(_: Any, callback: Callable[..., None]) -> None:

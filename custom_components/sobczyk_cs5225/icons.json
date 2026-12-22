@@ -8,6 +8,9 @@
       "reset_session": { "default": "mdi:restart" },
       "retry_connection": { "default": "mdi:bluetooth-connect" }
     },
+    "number": {
+      "base_alarm": { "default": "mdi:thermometer-alert" }
+    },
     "select": {
       "cooking_preset": { "default": "mdi:food-variant" }
     },

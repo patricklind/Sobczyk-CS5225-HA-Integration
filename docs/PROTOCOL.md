@@ -29,7 +29,7 @@ name is the only way to recognize the device before connecting.
 | Simultaneous connections | One | Same family |
 | Service | `01020304-0506-1000-8000-00805f9b34fb` | CS5225 |
 | Measurements | `000084cf-f7e3-55b4-6c4c-9fd140100a17`, notify only | CS5225 |
-| Commands | `000084cf-f7e3-55b4-6c4c-9fd140100a16`, never used by this project | CS5225 (present) |
+| Commands | `000084cf-f7e3-55b4-6c4c-9fd140100a16`, write without response | CS5225 (present) |
 | Battery Service, Battery Level | Reads `00` while the device works, so it is not used | CS5225 |
 | Device Information | Placeholder values, so it is not used | Same family |
 | `FEE0` with `FEE1`–`FEE5` | Purpose unknown | CS5225 (present) |
@@ -116,6 +116,21 @@ come from the app and have not been checked against a battery that runs down.
 
 ## Commands
 
-The app can set the alarm temperature, unit and sound with frames that start with
-`CC AA`. They have not been tested on a CS5225. This project neither sends nor
-contains any commands.
+Commands have the header `CC AA 0A` and the same checksum. This project uses one, type
+`01`, which sets the alarm temperature of probe 1:
+
+| Byte | Value |
+|---|---|
+| d0 | The temperature byte from the latest report |
+| d1 | The battery byte from the latest report + 122, lowest 8 bits |
+| d2 | The food type from the latest report |
+| d3 | The new alarm temperature + 50 |
+| d4 | The high half of the status byte from the latest report |
+
+`CC AA 0A 01 59 05 00 6E 00 5F` sets 60 °C. The thermometer has accepted the command when
+its next probe report has the new alarm temperature.
+
+Evidence: [open-meat-probe](https://github.com/Coffee0297/open-meat-probe/blob/main/docs/PROTOCOL.md)
+reports it as confirmed on a thermometer with the same version bytes as the CS5225. **It has
+not been tested on a CS5225.** The app has other commands, for the unit, sound and timer.
+This project does not contain them.

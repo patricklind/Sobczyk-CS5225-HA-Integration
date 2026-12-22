@@ -1,10 +1,10 @@
 """The Sobczyk CS5225 Bluetooth meat thermometer integration."""
 
 from homeassistant.components.bluetooth import async_scanner_count
-from homeassistant.const import Platform
+from homeassistant.const import CONF_ADDRESS, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
-from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 
 from .const import CONF_COOKING_ENABLED, DEFAULT_COOKING_ENABLED, DOMAIN
 from .coordinator import (
@@ -13,7 +13,7 @@ from .coordinator import (
     SobczykRuntimeData,
     ThermometerCoordinator,
 )
-from .entity import cooking_identifier, register_thermometer
+from .entity import cooking_unique_id, register_thermometer
 from .store import EntryStore
 
 PLATFORMS: list[Platform] = [
@@ -46,10 +46,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: SobczykConfigEntry) -> b
     if entry.options.get(CONF_COOKING_ENABLED, DEFAULT_COOKING_ENABLED):
         cooking = CookingCoordinator(hass, entry, thermometer, store)
     else:
-        _remove_cooking_device(hass, entry)
+        _remove_cooking_entities(hass, entry)
     entry.runtime_data = SobczykRuntimeData(thermometer, cooking)
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    _remove_old_cooking_device(hass, entry)
 
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     entry.async_on_unload(store.async_save)
@@ -75,10 +76,22 @@ async def _async_options_updated(
     await hass.config_entries.async_reload(entry.entry_id)
 
 
-def _remove_cooking_device(hass: HomeAssistant, entry: SobczykConfigEntry) -> None:
+def _remove_cooking_entities(hass: HomeAssistant, entry: SobczykConfigEntry) -> None:
     """Remove the cooking helper after it was turned off in the options."""
+    registry = er.async_get(hass)
+    prefix = cooking_unique_id(entry, "")
+    for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if entity.unique_id.startswith(prefix):
+            registry.async_remove(entity.entity_id)
+
+
+def _remove_old_cooking_device(hass: HomeAssistant, entry: SobczykConfigEntry) -> None:
+    """Remove the separate cooking device made by versions before the first release.
+
+    Its entities have moved to the thermometer when the platforms are set up.
+    """
     registry = dr.async_get(hass)
-    identifier = cooking_identifier(entry)
+    identifier = (DOMAIN, f"{entry.data[CONF_ADDRESS]}_cooking")
     for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
         if identifier in device.identifiers:
             registry.async_remove_device(device.id)

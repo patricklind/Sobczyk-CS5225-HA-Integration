@@ -28,6 +28,7 @@ One device, 2026-12-22.
 | Temperature at 0, 40, 60 and 80 °C | Compare with the display, and with another thermometer |
 | Temperature below 0 °C | Only if the manual allows it |
 | Battery levels | Compare with the display from full to empty |
+| Setting the alarm from Home Assistant | Change it by one degree and compare with the display |
 | Alarm sounding, alarm reached | Set the alarm on the base below the current temperature |
 | Probe signal lost | Put the probe in the charger, or in a closed metal box |
 | Low battery in the probe | When it happens |

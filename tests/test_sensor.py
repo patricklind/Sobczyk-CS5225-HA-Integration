@@ -58,7 +58,7 @@ async def test_unconfirmed_entities_are_disabled(
 
 async def test_unique_ids(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
     entities = er.async_entries_for_config_entry(er.async_get(hass), loaded.entry_id)
-    assert len({entity.unique_id for entity in entities}) == len(entities) == 24
+    assert len({entity.unique_id for entity in entities}) == len(entities) == 25
 
 
 async def test_lost_probe_signal_hides_the_temperature(

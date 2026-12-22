@@ -8,6 +8,8 @@ from typing import Any
 
 import pytest
 
+from scripts.build_release import release_notes
+
 ROOT = Path(__file__).parent.parent
 COMPONENT = ROOT / "custom_components" / "sobczyk_cs5225"
 DOCUMENTS = sorted([*ROOT.glob("*.md"), *(ROOT / "docs").glob("*.md")])
@@ -48,3 +50,11 @@ def test_relative_links_exist(path: Path) -> None:
     for link in re.findall(r"\]\(([^)#]+)", path.read_text(encoding="utf-8")):
         if "://" not in link:
             assert (path.parent / link).exists(), link
+
+
+def test_release_notes_are_complete() -> None:
+    """The notes include lines that start with a link, but not the link list."""
+    changelog = (
+        "## [2]\n\nSee\n[a](b).\n\n### Added\n\n- c\n\n[2]: https://example.com\n"
+    )
+    assert release_notes(changelog, "2") == "See\n[a](b).\n\n### Added\n\n- c\n"

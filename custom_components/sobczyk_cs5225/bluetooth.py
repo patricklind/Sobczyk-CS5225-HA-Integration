@@ -4,8 +4,8 @@ The thermometer only reports measurements over an active connection, and the
 base accepts one connection at a time. Home Assistant picks the adapter or
 Bluetooth proxy for every attempt, so failover happens between attempts.
 
-Nothing is ever written to the thermometer apart from the standard descriptor
-write that enables notifications.
+The integration writes to the thermometer in two cases only: the standard
+descriptor write that enables notifications, and a command that the user asked for.
 """
 
 import asyncio
@@ -26,7 +26,12 @@ from homeassistant.util import dt as dt_util
 
 from .exceptions import FrameError, NoDataError, SobczykError, UnsupportedDeviceError
 from .models import BaseFrame, Frame, ProbeFrame, UnknownFrame
-from .protocol import NOTIFY_CHARACTERISTIC_UUID, decode_notification
+from .protocol import (
+    COMMAND_CHARACTERISTIC_UUID,
+    NOTIFY_CHARACTERISTIC_UUID,
+    SERVICE_UUID,
+    decode_notification,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -39,6 +44,7 @@ RETRY_COOLDOWN: Final = 900
 CONNECT_ATTEMPTS: Final = 2
 SUBSCRIBE_TIMEOUT: Final = 10
 DISCONNECT_TIMEOUT: Final = 10
+WRITE_TIMEOUT: Final = 10
 NOTIFICATION_LOG_SIZE: Final = 50
 
 
@@ -74,7 +80,7 @@ async def _notification_session(
     connect_timeout: float,
     on_notification: Callable[[bytes], None],
     on_disconnect: Callable[[], None],
-) -> AsyncGenerator[None]:
+) -> AsyncGenerator[BleakClientWithServiceCache]:
     """Connect, subscribe, and always disconnect again."""
     device = bluetooth.async_ble_device_from_address(hass, address, connectable=True)
     if device is None:
@@ -109,7 +115,7 @@ async def _notification_session(
             raise UnsupportedDeviceError("Notification characteristic not found")
         async with asyncio.timeout(SUBSCRIBE_TIMEOUT):
             await client.start_notify(characteristic, _handle_notification)
-        yield
+        yield client
     finally:
         active = False
         with suppress(BleakError, TimeoutError, EOFError):
@@ -185,6 +191,7 @@ class ThermometerConnection:
         self._on_connection_change = on_connection_change
         self.statistics = ConnectionStatistics()
         self.connected = False
+        self._client: BleakClientWithServiceCache | None = None
 
         self._enabled = asyncio.Event()
         if enabled:
@@ -218,6 +225,24 @@ class ThermometerConnection:
         """Forget earlier failures and try again without waiting."""
         self.statistics.consecutive_failures = 0
         self._retry_now.set()
+
+    async def async_send_command(self, command: bytes) -> None:
+        """Send one command, without trying again.
+
+        Raises BleakError or TimeoutError if it cannot be sent, and
+        UnsupportedDeviceError if the thermometer does not accept commands.
+        """
+        if (client := self._client) is None:
+            raise BleakError("Not connected")
+        characteristic = client.services.get_characteristic(COMMAND_CHARACTERISTIC_UUID)
+        if (
+            characteristic is None
+            or characteristic.service_uuid != SERVICE_UUID
+            or "write-without-response" not in characteristic.properties
+        ):
+            raise UnsupportedDeviceError("Command characteristic not found")
+        async with asyncio.timeout(WRITE_TIMEOUT):
+            await client.write_gatt_char(characteristic, command, response=False)
 
     async def run(self) -> None:
         """Connect whenever the thermometer is in range, until cancelled."""
@@ -270,7 +295,8 @@ class ThermometerConnection:
                 connect_timeout=self._connect_timeout,
                 on_notification=self._handle_notification,
                 on_disconnect=self._session_over.set,
-            ):
+            ) as client:
+                self._client = client
                 statistics.sessions += 1
                 self._set_connected(True)
                 await self._wait_until_over()
@@ -282,6 +308,7 @@ class ThermometerConnection:
             statistics.last_error = type(err).__name__
             _LOGGER.exception("%s: unexpected connection error", self._name)
         finally:
+            self._client = None
             self._set_connected(False)
         return statistics.valid_notifications > valid_before
 

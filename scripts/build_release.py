@@ -21,7 +21,7 @@ TIMESTAMP = (2026, 1, 1, 0, 0, 0)
 def release_notes(changelog: str, version: str) -> str:
     """Return the changelog section for one version."""
     match = re.search(
-        rf"^## \[{re.escape(version)}\][^\n]*\n(.*?)(?=^## \[|^\[|\Z)",
+        rf"^## \[{re.escape(version)}\][^\n]*\n(.*?)(?=^## \[|^\[[^\]]+\]: |\Z)",
         changelog,
         re.MULTILINE | re.DOTALL,
     )
