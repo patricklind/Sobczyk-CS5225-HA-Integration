@@ -70,8 +70,8 @@ Bluetooth proxy that allows connections.
 
 1. Open **HACS**, then three-dot menu → **Custom repositories**.
 2. Add `https://github.com/patricklind/Sobczyk-CS5225-HA-Integration` with the type **Integration**.
-3. Install **Sobczyk CS5225**. While only pre-releases exist, choose **Need a different
-   version?** if HACS offers none.
+3. Install **Sobczyk CS5225**. Until the first release, HACS shows a commit instead of a
+   version number.
 4. Restart Home Assistant.
 
 ### 2. Add the thermometer

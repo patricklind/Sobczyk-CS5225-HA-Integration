@@ -32,6 +32,11 @@ def test_versions_agree() -> None:
     assert f"## [{version}]" in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 
 
+def test_hacs_can_install_without_a_release() -> None:
+    """With zip_release, HACS fails unless a release holds the ZIP."""
+    assert "zip_release" not in _json(ROOT / "hacs.json")
+
+
 def test_translations_are_complete() -> None:
     strings = _json(COMPONENT / "strings.json")
     assert _json(COMPONENT / "translations" / "en.json") == strings

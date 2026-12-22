@@ -1,7 +1,7 @@
 """Build the release ZIP and the release notes.
 
-The ZIP holds the contents of custom_components/sobczyk_cs5225, which is the
-layout HACS expects for zip_release. Timestamps are fixed, so the same source
+The ZIP holds the contents of custom_components/sobczyk_cs5225, for manual
+installation. HACS downloads the repository itself. Timestamps are fixed, so the same source
 always gives the same file.
 """
 

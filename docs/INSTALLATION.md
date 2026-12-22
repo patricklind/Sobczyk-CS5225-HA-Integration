@@ -13,8 +13,8 @@
 
 1. Open HACS, then three dots > **Custom repositories**.
 2. Add `https://github.com/patricklind/Sobczyk-CS5225-HA-Integration` with the type **Integration**.
-3. Open **Sobczyk CS5225** in HACS and choose **Download**. Only pre-releases exist so
-   far. If HACS offers no version, choose **Need a different version?**.
+3. Open **Sobczyk CS5225** in HACS and choose **Download**. Until the first release,
+   HACS shows a commit instead of a version number and installs the newest code.
 4. Restart Home Assistant.
 
 HACS shows new versions as updates. Restart Home Assistant after each update. Read the
@@ -22,7 +22,9 @@ HACS shows new versions as updates. Restart Home Assistant after each update. Re
 
 ## Manually
 
-1. Download `sobczyk_cs5225.zip` from the [releases](https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/releases).
+1. Download `sobczyk_cs5225.zip` from the [releases](https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/releases). Until the first
+   release, use **Code > Download ZIP** and the folder `custom_components/sobczyk_cs5225`
+   in it.
 2. Create the folder `custom_components/sobczyk_cs5225` in the folder that has
    `configuration.yaml`.
 3. Unpack the ZIP into it, so that `manifest.json` is directly in that folder.

@@ -1,6 +1,4 @@
 {
   "name": "Sobczyk CS5225",
-  "homeassistant": "2026.10.0",
-  "zip_release": true,
-  "filename": "sobczyk_cs5225.zip"
+  "homeassistant": "2026.10.0"
 }
