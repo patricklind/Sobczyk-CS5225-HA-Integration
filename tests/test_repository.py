@@ -1,0 +1,45 @@
+"""Check that versions, translations and links in the repository agree."""
+
+import json
+from pathlib import Path
+import re
+import tomllib
+from typing import Any
+
+import pytest
+
+ROOT = Path(__file__).parent.parent
+COMPONENT = ROOT / "custom_components" / "sobczyk_cs5225"
+DOCUMENTS = sorted([*ROOT.glob("*.md"), *(ROOT / "docs").glob("*.md")])
+
+
+def _json(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _keys(value: Any, prefix: str = "") -> set[str]:
+    if not isinstance(value, dict):
+        return {prefix}
+    return {
+        key for name, item in value.items() for key in _keys(item, f"{prefix}/{name}")
+    }
+
+
+def test_versions_agree() -> None:
+    version = _json(COMPONENT / "manifest.json")["version"]
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
+    assert project["version"] == version.replace("-alpha.", "a")
+    assert f"## [{version}]" in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+
+
+def test_translations_are_complete() -> None:
+    strings = _json(COMPONENT / "strings.json")
+    assert _json(COMPONENT / "translations" / "en.json") == strings
+    assert _keys(_json(COMPONENT / "translations" / "da.json")) == _keys(strings)
+
+
+@pytest.mark.parametrize("path", DOCUMENTS, ids=lambda path: path.name)
+def test_relative_links_exist(path: Path) -> None:
+    for link in re.findall(r"\]\(([^)#]+)", path.read_text(encoding="utf-8")):
+        if "://" not in link:
+            assert (path.parent / link).exists(), link

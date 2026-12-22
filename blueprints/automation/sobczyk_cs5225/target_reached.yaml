@@ -1,0 +1,27 @@
+blueprint:
+  name: "Sobczyk CS5225: target temperature reached"
+  description: Do something when the meat reaches the target of the cooking helper.
+  domain: automation
+  source_url: https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/blob/main/blueprints/automation/sobczyk_cs5225/target_reached.yaml
+  input:
+    target_reached:
+      name: Target reached
+      description: The "Target reached" sensor of the cooking helper.
+      selector:
+        entity:
+          filter:
+            - integration: sobczyk_cs5225
+              domain: binary_sensor
+    actions:
+      name: Actions
+      description: For example a notification to your phone.
+      selector:
+        action:
+
+triggers:
+  - trigger: state
+    entity_id: !input target_reached
+    from: "off"
+    to: "on"
+
+actions: !input actions

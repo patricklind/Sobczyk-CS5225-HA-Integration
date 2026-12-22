@@ -1,0 +1,26 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "alarm_reached": { "default": "mdi:thermometer-alert" },
+      "cooking_target_reached": { "default": "mdi:food-steak" }
+    },
+    "button": {
+      "reset_session": { "default": "mdi:restart" },
+      "retry_connection": { "default": "mdi:bluetooth-connect" }
+    },
+    "select": {
+      "cooking_preset": { "default": "mdi:food-variant" }
+    },
+    "sensor": {
+      "alarm_temperature": { "default": "mdi:thermometer-alert" },
+      "base_battery": { "default": "mdi:battery" },
+      "cooking_progress": { "default": "mdi:progress-clock" },
+      "probe_battery": { "default": "mdi:battery" },
+      "temperature_rate": { "default": "mdi:chart-line-variant" }
+    },
+    "switch": {
+      "bluetooth_connection": { "default": "mdi:bluetooth" },
+      "cooking_session": { "default": "mdi:pot-steam" }
+    }
+  }
+}

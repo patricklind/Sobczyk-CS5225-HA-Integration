@@ -1,0 +1,26 @@
+name: Hardware report
+description: Report what does and does not work on your thermometer
+labels: [hardware]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        This is how the unverified items in docs/HARDWARE_VALIDATION.md get
+        checked. Do not post Bluetooth addresses.
+  - type: input
+    id: model
+    attributes:
+      label: Model or EAN on the box, and the app named in the manual
+    validations:
+      required: true
+  - type: textarea
+    id: checks
+    attributes:
+      label: Which checks did you do, and what were the results?
+    validations:
+      required: true
+  - type: textarea
+    id: capture
+    attributes:
+      label: Capture
+      description: The file from tools/web_capture.html or tools/notification_capture.py

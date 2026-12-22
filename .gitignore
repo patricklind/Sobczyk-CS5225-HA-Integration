@@ -3,6 +3,7 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+uv.lock
 .coverage
 htmlcov/
 .mypy_cache/

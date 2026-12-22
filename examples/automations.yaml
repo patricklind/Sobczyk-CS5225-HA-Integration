@@ -1,0 +1,116 @@
+# Example automations. Paste one item at a time into a new automation with
+# three dots > Edit in YAML (without the leading "- "), or the whole list into
+# automations.yaml.
+#
+# Replace "sobczyk_cs5225_5301" with the name of your thermometer. Entity IDs follow
+# the language of Home Assistant. The blueprints in this repository do the most
+# common ones without any YAML.
+#
+# The messages appear inside Home Assistant. To get them on a phone, replace
+# persistent_notification.create with notify.mobile_app_<your phone>.
+
+- alias: "Thermometer: target temperature reached"
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.sobczyk_cs5225_5301_cooking_helper_target_reached
+      from: "off"
+      to: "on"
+  actions:
+    - action: persistent_notification.create
+      data:
+        title: Target temperature reached
+        message: >-
+          The meat is {{ states('sensor.sobczyk_cs5225_5301_meat_temperature',
+          with_unit=True) }}.
+
+- alias: "Thermometer: temperature above the limit"
+  triggers:
+    - trigger: numeric_state
+      entity_id: sensor.sobczyk_cs5225_5301_meat_temperature
+      # Your own limit, in the unit Home Assistant shows.
+      above: 85
+  actions:
+    - action: persistent_notification.create
+      data:
+        title: The meat is too hot
+        message: "It is {{ trigger.to_state.state }}°."
+
+- alias: "Thermometer: low battery"
+  triggers:
+    - trigger: state
+      entity_id:
+        - sensor.sobczyk_cs5225_5301_probe_battery
+        - sensor.sobczyk_cs5225_5301_base_battery
+      to: low
+      for: "00:02:00"
+  actions:
+    - action: persistent_notification.create
+      data:
+        title: Charge the thermometer
+        message: "{{ trigger.to_state.name }} is low."
+
+- alias: "Thermometer: Bluetooth connection lost"
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.sobczyk_cs5225_5301_connected
+      from: "on"
+      to: "off"
+      for: "00:01:00"
+  conditions:
+    - condition: state
+      entity_id: switch.sobczyk_cs5225_5301_cooking_helper_cooking_session
+      state: "on"
+  actions:
+    - action: persistent_notification.create
+      data:
+        title: Thermometer connection lost
+        message: Home Assistant is trying to reconnect. Check that the base is on.
+
+- alias: "Thermometer: probe disconnected"
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.sobczyk_cs5225_5301_probe_signal
+      from: "on"
+      to: "off"
+      for: "00:01:00"
+  conditions:
+    - condition: state
+      entity_id: switch.sobczyk_cs5225_5301_cooking_helper_cooking_session
+      state: "on"
+  actions:
+    - action: persistent_notification.create
+      data:
+        title: No signal from the probe
+        message: Move the base closer to the probe.
+
+- alias: "Thermometer: unavailable while cooking"
+  triggers:
+    - trigger: state
+      entity_id: sensor.sobczyk_cs5225_5301_meat_temperature
+      to: unavailable
+      for: "00:10:00"
+  conditions:
+    - condition: state
+      entity_id: switch.sobczyk_cs5225_5301_cooking_helper_cooking_session
+      state: "on"
+  actions:
+    - action: persistent_notification.create
+      data:
+        title: No temperature for 10 minutes
+        message: Use another thermometer until the connection is back.
+
+- alias: "Thermometer: cooking session completed"
+  triggers:
+    - trigger: state
+      entity_id: switch.sobczyk_cs5225_5301_cooking_helper_cooking_session
+      from: "on"
+      to: "off"
+  actions:
+    - action: persistent_notification.create
+      data:
+        title: Cooking session completed
+        message: >-
+          It lasted {{ states('sensor.sobczyk_cs5225_5301_cooking_helper_cooking_duration',
+          with_unit=True) }}, and the highest temperature was
+          {{ states('sensor.sobczyk_cs5225_5301_cooking_helper_session_maximum',
+          with_unit=True) }}.

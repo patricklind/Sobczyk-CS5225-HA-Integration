@@ -1,0 +1,164 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "bluetooth_confirm": {
+        "description": "Do you want to set up {name}? Turn on the base, take the probe out and close the phone app first. Home Assistant then connects once to check the data format."
+      },
+      "user": {
+        "description": "Turn on the base, take the probe out and close the phone app first.",
+        "data": {
+          "address": "Thermometer"
+        },
+        "data_description": {
+          "address": "The end of the Bluetooth address is shown to tell several thermometers apart."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not connect. Close the thermometer's phone app, keep the base close to a Bluetooth adapter or proxy that allows connections, and try again.",
+      "no_data": "Connected, but the thermometer sent no data. Take the probe out of the base and try again.",
+      "unsupported_protocol": "This device does not use the data format this integration supports.",
+      "unknown": "Unexpected error. See the log for details."
+    },
+    "abort": {
+      "already_configured": "This thermometer is already set up.",
+      "already_in_progress": "This thermometer is already being set up.",
+      "no_devices_found": "No thermometer found. Turn on the base, close the phone app and try again.",
+      "not_connectable": "The thermometer was heard, but only by a Bluetooth device that cannot connect to it. Move the base closer to a Bluetooth adapter or an ESPHome Bluetooth proxy with active connections.",
+      "not_supported": "This device is not supported."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "cooking_enabled": "Cooking helper",
+          "connection_timeout": "Connection timeout",
+          "stale_after": "Data expires after"
+        },
+        "data_description": {
+          "cooking_enabled": "Adds a separate device with a target, a cooking session and estimates. Everything on it is calculated by Home Assistant.",
+          "connection_timeout": "How long one connection attempt may take.",
+          "stale_after": "Readings become unavailable, and the connection is renewed, when nothing new has arrived for this long."
+        }
+      }
+    }
+  },
+  "device": {
+    "cooking": {
+      "name": "{name} cooking helper"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "alarm_reached": {
+        "name": "Alarm temperature reached"
+      },
+      "alarm_sounding": {
+        "name": "Alarm sounding"
+      },
+      "connected": {
+        "name": "Connected"
+      },
+      "cooking_target_reached": {
+        "name": "Target reached"
+      },
+      "probe_battery_low": {
+        "name": "Probe battery low"
+      },
+      "probe_signal": {
+        "name": "Probe signal"
+      }
+    },
+    "button": {
+      "reset_session": {
+        "name": "Reset cooking session"
+      },
+      "retry_connection": {
+        "name": "Retry connection"
+      }
+    },
+    "number": {
+      "cooking_target": {
+        "name": "Target temperature"
+      }
+    },
+    "select": {
+      "cooking_preset": {
+        "name": "Cooking preset",
+        "state": {
+          "custom": "Custom",
+          "poultry": "Poultry",
+          "ground_meat": "Ground meat",
+          "whole_cuts": "Whole cuts",
+          "fish": "Fish",
+          "leftovers": "Leftovers"
+        }
+      }
+    },
+    "sensor": {
+      "advertisement_signal_strength": {
+        "name": "Signal strength at last advertisement"
+      },
+      "alarm_temperature": {
+        "name": "Alarm temperature on base"
+      },
+      "base_battery": {
+        "name": "Base battery",
+        "state": {
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High",
+          "full": "Full"
+        }
+      },
+      "cooking_duration": {
+        "name": "Cooking duration"
+      },
+      "cooking_progress": {
+        "name": "Cooking progress"
+      },
+      "cooking_remaining": {
+        "name": "Estimated remaining time"
+      },
+      "last_communication": {
+        "name": "Last communication"
+      },
+      "meat_temperature": {
+        "name": "Meat temperature"
+      },
+      "probe_battery": {
+        "name": "Probe battery",
+        "state": {
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High",
+          "full": "Full"
+        }
+      },
+      "session_maximum": {
+        "name": "Session maximum"
+      },
+      "session_minimum": {
+        "name": "Session minimum"
+      },
+      "temperature_rate": {
+        "name": "Temperature change rate"
+      }
+    },
+    "switch": {
+      "bluetooth_connection": {
+        "name": "Bluetooth connection"
+      },
+      "cooking_session": {
+        "name": "Cooking session"
+      }
+    }
+  },
+  "exceptions": {
+    "no_connectable_adapter": {
+      "message": "No Bluetooth adapter or proxy that allows connections is available."
+    }
+  }
+}

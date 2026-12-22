@@ -1,0 +1,117 @@
+# Dashboard for one thermometer, using only cards built into Home Assistant.
+#
+# Settings > Dashboards > Add dashboard > New dashboard from scratch, then open it,
+# choose Edit > three dots > Raw configuration editor, and paste this file.
+#
+# Replace "sobczyk_cs5225_5301" with the name of your thermometer. Entity IDs follow
+# the language of Home Assistant; dashboard.da.yaml is the same dashboard for Danish.
+# The CS5225 has no ambient sensor, so no ambient temperature is shown.
+views:
+  - title: Meat thermometer
+    path: thermometer
+    icon: mdi:thermometer-probe
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Temperature
+            icon: mdi:thermometer
+          - type: gauge
+            entity: sensor.sobczyk_cs5225_5301_meat_temperature
+            name: Meat
+            min: 0
+            max: 100
+            needle: true
+            grid_options:
+              columns: full
+          - type: tile
+            entity: number.sobczyk_cs5225_5301_cooking_helper_target_temperature
+            name: Target
+          - type: tile
+            entity: select.sobczyk_cs5225_5301_cooking_helper_cooking_preset
+            name: Preset
+          - type: tile
+            entity: sensor.sobczyk_cs5225_5301_alarm_temperature_on_base
+            name: Alarm set on base
+          - type: tile
+            entity: binary_sensor.sobczyk_cs5225_5301_alarm_sounding
+            name: Alarm on base
+      - type: grid
+        cards:
+          - type: heading
+            heading: Cooking (calculated by Home Assistant)
+            icon: mdi:pot-steam
+          - type: tile
+            entity: switch.sobczyk_cs5225_5301_cooking_helper_cooking_session
+            name: Session
+            grid_options:
+              columns: full
+          - type: tile
+            entity: binary_sensor.sobczyk_cs5225_5301_cooking_helper_target_reached
+            name: Target reached
+          - type: tile
+            entity: sensor.sobczyk_cs5225_5301_cooking_helper_cooking_progress
+            name: Progress
+          - type: tile
+            entity: sensor.sobczyk_cs5225_5301_cooking_helper_cooking_duration
+            name: Duration
+          - type: tile
+            entity: sensor.sobczyk_cs5225_5301_cooking_helper_estimated_remaining_time
+            name: Remaining (estimate)
+          - type: tile
+            entity: sensor.sobczyk_cs5225_5301_cooking_helper_session_minimum
+            name: Lowest
+          - type: tile
+            entity: sensor.sobczyk_cs5225_5301_cooking_helper_session_maximum
+            name: Highest
+          - type: button
+            entity: button.sobczyk_cs5225_5301_cooking_helper_reset_cooking_session
+            name: Reset session
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: button.press
+              target:
+                entity_id: button.sobczyk_cs5225_5301_cooking_helper_reset_cooking_session
+              confirmation:
+                text: Clear this cooking session?
+          - type: markdown
+            content: >-
+              The remaining time is an estimate, not a guarantee that the food is
+              safe. Check the temperature in the thickest part.
+      - type: grid
+        cards:
+          - type: heading
+            heading: History
+            icon: mdi:chart-line
+          - type: history-graph
+            hours_to_show: 6
+            entities:
+              - entity: sensor.sobczyk_cs5225_5301_meat_temperature
+                name: Meat
+              - entity: number.sobczyk_cs5225_5301_cooking_helper_target_temperature
+                name: Target
+            grid_options:
+              columns: full
+          - type: heading
+            heading: Connection and battery
+            icon: mdi:bluetooth
+          - type: tile
+            entity: binary_sensor.sobczyk_cs5225_5301_connected
+            name: Bluetooth
+          - type: tile
+            entity: binary_sensor.sobczyk_cs5225_5301_probe_signal
+            name: Probe
+          - type: tile
+            entity: sensor.sobczyk_cs5225_5301_probe_battery
+            name: Probe battery
+          - type: tile
+            entity: sensor.sobczyk_cs5225_5301_base_battery
+            name: Base battery
+          - type: tile
+            entity: switch.sobczyk_cs5225_5301_bluetooth_connection
+            name: Let Home Assistant connect
+            grid_options:
+              columns: full

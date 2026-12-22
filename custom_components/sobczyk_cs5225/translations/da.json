@@ -1,0 +1,164 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "bluetooth_confirm": {
+        "description": "Vil du konfigurere {name}? Tænd først basen, tag proben ud, og luk appen på telefonen. Home Assistant opretter derefter forbindelse én gang for at kontrollere dataformatet."
+      },
+      "user": {
+        "description": "Tænd først basen, tag proben ud, og luk appen på telefonen.",
+        "data": {
+          "address": "Termometer"
+        },
+        "data_description": {
+          "address": "Slutningen af Bluetooth-adressen vises, så du kan skelne mellem flere termometre."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Kunne ikke oprette forbindelse. Luk termometerets app på telefonen, hold basen tæt på en Bluetooth-adapter eller -proxy, der tillader forbindelser, og prøv igen.",
+      "no_data": "Forbindelsen blev oprettet, men termometeret sendte ingen data. Tag proben ud af basen, og prøv igen.",
+      "unsupported_protocol": "Enheden bruger ikke det dataformat, som integrationen understøtter.",
+      "unknown": "Uventet fejl. Se detaljer i loggen."
+    },
+    "abort": {
+      "already_configured": "Termometeret er allerede konfigureret.",
+      "already_in_progress": "Termometeret er allerede ved at blive konfigureret.",
+      "no_devices_found": "Der blev ikke fundet noget termometer. Tænd basen, luk appen på telefonen, og prøv igen.",
+      "not_connectable": "Termometeret blev hørt, men kun af en Bluetooth-enhed, der ikke kan oprette forbindelse til det. Flyt basen tættere på en Bluetooth-adapter eller en ESPHome Bluetooth-proxy med aktive forbindelser.",
+      "not_supported": "Enheden understøttes ikke."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "cooking_enabled": "Madlavningshjælper",
+          "connection_timeout": "Timeout for forbindelse",
+          "stale_after": "Data udløber efter"
+        },
+        "data_description": {
+          "cooking_enabled": "Tilføjer en særskilt enhed med måltemperatur, tilberedningsforløb og estimater. Alt på den beregnes af Home Assistant.",
+          "connection_timeout": "Hvor længe ét forsøg på at oprette forbindelse må tage.",
+          "stale_after": "Målinger bliver utilgængelige, og forbindelsen fornyes, når der ikke er kommet nyt i så lang tid."
+        }
+      }
+    }
+  },
+  "device": {
+    "cooking": {
+      "name": "{name} madlavningshjælper"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "alarm_reached": {
+        "name": "Alarmtemperatur nået"
+      },
+      "alarm_sounding": {
+        "name": "Alarm lyder"
+      },
+      "connected": {
+        "name": "Forbundet"
+      },
+      "cooking_target_reached": {
+        "name": "Måltemperatur nået"
+      },
+      "probe_battery_low": {
+        "name": "Lavt probebatteri"
+      },
+      "probe_signal": {
+        "name": "Probesignal"
+      }
+    },
+    "button": {
+      "reset_session": {
+        "name": "Nulstil tilberedningsforløb"
+      },
+      "retry_connection": {
+        "name": "Prøv forbindelsen igen"
+      }
+    },
+    "number": {
+      "cooking_target": {
+        "name": "Måltemperatur"
+      }
+    },
+    "select": {
+      "cooking_preset": {
+        "name": "Forvalg",
+        "state": {
+          "custom": "Brugerdefineret",
+          "poultry": "Fjerkræ",
+          "ground_meat": "Hakket kød",
+          "whole_cuts": "Hele udskæringer",
+          "fish": "Fisk",
+          "leftovers": "Rester"
+        }
+      }
+    },
+    "sensor": {
+      "advertisement_signal_strength": {
+        "name": "Signalstyrke ved seneste annoncering"
+      },
+      "alarm_temperature": {
+        "name": "Alarmtemperatur på basen"
+      },
+      "base_battery": {
+        "name": "Basebatteri",
+        "state": {
+          "low": "Lavt",
+          "medium": "Mellem",
+          "high": "Højt",
+          "full": "Fuldt"
+        }
+      },
+      "cooking_duration": {
+        "name": "Tilberedningstid"
+      },
+      "cooking_progress": {
+        "name": "Tilberedningsstatus"
+      },
+      "cooking_remaining": {
+        "name": "Anslået resterende tid"
+      },
+      "last_communication": {
+        "name": "Seneste kommunikation"
+      },
+      "meat_temperature": {
+        "name": "Kødtemperatur"
+      },
+      "probe_battery": {
+        "name": "Probebatteri",
+        "state": {
+          "low": "Lavt",
+          "medium": "Mellem",
+          "high": "Højt",
+          "full": "Fuldt"
+        }
+      },
+      "session_maximum": {
+        "name": "Maksimum i forløbet"
+      },
+      "session_minimum": {
+        "name": "Minimum i forløbet"
+      },
+      "temperature_rate": {
+        "name": "Temperaturændring pr. minut"
+      }
+    },
+    "switch": {
+      "bluetooth_connection": {
+        "name": "Bluetooth-forbindelse"
+      },
+      "cooking_session": {
+        "name": "Tilberedningsforløb"
+      }
+    }
+  },
+  "exceptions": {
+    "no_connectable_adapter": {
+      "message": "Der er ingen tilgængelig Bluetooth-adapter eller -proxy, der tillader forbindelser."
+    }
+  }
+}

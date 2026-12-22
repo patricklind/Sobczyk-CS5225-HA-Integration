@@ -1,0 +1,117 @@
+# Dashboard til ét termometer, kun med kort, der er indbygget i Home Assistant.
+#
+# Indstillinger > Dashboards > Tilføj dashboard > Nyt dashboard fra bunden. Åbn det, vælg
+# Rediger > tre prikker > Rå konfigurationseditor, og indsæt filen.
+#
+# Erstat "sobczyk_cs5225_5301" med navnet på dit termometer. Entitets-id'erne passer til
+# en Home Assistant på dansk; brug dashboard.yaml, hvis den kører på engelsk.
+# CS5225 har ingen sensor til omgivelserne, så den temperatur vises ikke.
+views:
+  - title: Stegetermometer
+    path: thermometer
+    icon: mdi:thermometer-probe
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Temperatur
+            icon: mdi:thermometer
+          - type: gauge
+            entity: sensor.sobczyk_cs5225_5301_kodtemperatur
+            name: Kød
+            min: 0
+            max: 100
+            needle: true
+            grid_options:
+              columns: full
+          - type: tile
+            entity: number.sobczyk_cs5225_5301_madlavningshjaelper_maltemperatur
+            name: Mål
+          - type: tile
+            entity: select.sobczyk_cs5225_5301_madlavningshjaelper_forvalg
+            name: Forvalg
+          - type: tile
+            entity: sensor.sobczyk_cs5225_5301_alarmtemperatur_pa_basen
+            name: Alarm på basen
+          - type: tile
+            entity: binary_sensor.sobczyk_cs5225_5301_alarm_lyder
+            name: Alarm lyder
+      - type: grid
+        cards:
+          - type: heading
+            heading: Tilberedning (beregnet af Home Assistant)
+            icon: mdi:pot-steam
+          - type: tile
+            entity: switch.sobczyk_cs5225_5301_madlavningshjaelper_tilberedningsforlob
+            name: Forløb
+            grid_options:
+              columns: full
+          - type: tile
+            entity: binary_sensor.sobczyk_cs5225_5301_madlavningshjaelper_maltemperatur_naet
+            name: Mål nået
+          - type: tile
+            entity: sensor.sobczyk_cs5225_5301_madlavningshjaelper_tilberedningsstatus
+            name: Status
+          - type: tile
+            entity: sensor.sobczyk_cs5225_5301_madlavningshjaelper_tilberedningstid
+            name: Varighed
+          - type: tile
+            entity: sensor.sobczyk_cs5225_5301_madlavningshjaelper_anslaet_resterende_tid
+            name: Resterende tid (skøn)
+          - type: tile
+            entity: sensor.sobczyk_cs5225_5301_madlavningshjaelper_minimum_i_forlobet
+            name: Laveste
+          - type: tile
+            entity: sensor.sobczyk_cs5225_5301_madlavningshjaelper_maksimum_i_forlobet
+            name: Højeste
+          - type: button
+            entity: button.sobczyk_cs5225_5301_madlavningshjaelper_nulstil_tilberedningsforlob
+            name: Nulstil forløb
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: button.press
+              target:
+                entity_id: button.sobczyk_cs5225_5301_madlavningshjaelper_nulstil_tilberedningsforlob
+              confirmation:
+                text: Vil du nulstille forløbet?
+          - type: markdown
+            content: >-
+              Den resterende tid er et skøn og ingen garanti for, at maden er sikker at
+              spise. Mål altid i den tykkeste del.
+      - type: grid
+        cards:
+          - type: heading
+            heading: Historik
+            icon: mdi:chart-line
+          - type: history-graph
+            hours_to_show: 6
+            entities:
+              - entity: sensor.sobczyk_cs5225_5301_kodtemperatur
+                name: Kød
+              - entity: number.sobczyk_cs5225_5301_madlavningshjaelper_maltemperatur
+                name: Mål
+            grid_options:
+              columns: full
+          - type: heading
+            heading: Forbindelse og batteri
+            icon: mdi:bluetooth
+          - type: tile
+            entity: binary_sensor.sobczyk_cs5225_5301_forbundet
+            name: Bluetooth
+          - type: tile
+            entity: binary_sensor.sobczyk_cs5225_5301_probesignal
+            name: Probe
+          - type: tile
+            entity: sensor.sobczyk_cs5225_5301_probebatteri
+            name: Probebatteri
+          - type: tile
+            entity: sensor.sobczyk_cs5225_5301_basebatteri
+            name: Basebatteri
+          - type: tile
+            entity: switch.sobczyk_cs5225_5301_bluetooth_forbindelse
+            name: Lad Home Assistant forbinde
+            grid_options:
+              columns: full

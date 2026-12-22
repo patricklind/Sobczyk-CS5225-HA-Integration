@@ -1,0 +1,21 @@
+{
+  "description": "Frames published by others from JOYBIBIQ thermometers. None was captured from a Sobczyk CS5225.",
+  "sources": {
+    "open-meat-probe": "https://github.com/Coffee0297/open-meat-probe/blob/main/docs/PROTOCOL.md (MIT, Copyright (c) 2026 Coffee0297 and contributors), base board HKW-BQJ-N-BT 20230831_V1.1; temperature and setpoint compared with the display",
+    "ha-joybibiq": "https://github.com/Jocke1970/HA-Joybibiq/blob/main/tests/test_protocol.py (MIT, Copyright (c) 2026 Joachim Eriksson)"
+  },
+  "probe_frames": [
+    { "source": "open-meat-probe", "data": "ccdd0a014a90006604a2", "temperature": 24, "alarm_temperature": 52, "battery_raw": 144, "signal_lost": false },
+    { "source": "open-meat-probe", "data": "ccdd0a01568c007804bc", "temperature": 36, "alarm_temperature": 70, "battery_raw": 140, "signal_lost": false },
+    { "source": "open-meat-probe", "data": "ccdd0a01598b007d04b1", "temperature": 39, "alarm_temperature": 75, "battery_raw": 139, "signal_lost": false },
+    { "source": "ha-joybibiq", "data": "ccdd0a014a6200660c58", "temperature": 24, "alarm_temperature": 52, "battery_raw": 98, "signal_lost": true }
+  ],
+  "base_frames": [
+    { "source": "open-meat-probe", "data": "ccdd0a0f012cbb000183", "timer_seconds": 300, "battery_raw": 187, "alarm_sounding": false, "probe_count": 1 },
+    { "source": "open-meat-probe", "data": "ccdd0a0f000aa90a01bc", "timer_seconds": 10, "battery_raw": 169, "alarm_sounding": false, "probe_count": 1 },
+    { "source": "open-meat-probe", "data": "ccdd0a0f0009a94a01ff", "timer_seconds": 9, "battery_raw": 169, "alarm_sounding": true, "probe_count": 1 }
+  ],
+  "version_frames": [
+    { "source": "open-meat-probe", "data": "ccdd0aff10150f0200ec", "payload": "10150f0200" }
+  ]
+}
