@@ -53,6 +53,9 @@
       "alarm_sounding": {
         "name": "Alarm lyder"
       },
+      "base_timer_running": {
+        "name": "Timer kører på basen"
+      },
       "connected": {
         "name": "Forbundet"
       },
@@ -61,6 +64,9 @@
       },
       "probe_battery_low": {
         "name": "Lavt probebatteri"
+      },
+      "probe_pairing": {
+        "name": "Parring med probe"
       },
       "probe_signal": {
         "name": "Probesignal"
@@ -72,11 +78,17 @@
       },
       "retry_connection": {
         "name": "Prøv forbindelsen igen"
+      },
+      "stop_alarm": {
+        "name": "Stop alarmen på basen"
+      },
+      "use_target_as_alarm": {
+        "name": "Madlavningshjælper: brug målet som alarm på basen"
       }
     },
     "number": {
       "base_alarm": {
-        "name": "Indstil alarmtemperatur på basen"
+        "name": "Alarmtemperatur på basen"
       },
       "cooking_target": {
         "name": "Madlavningshjælper: måltemperatur"
@@ -93,14 +105,18 @@
           "fish": "Fisk",
           "leftovers": "Rester"
         }
+      },
+      "display_unit": {
+        "name": "Enhed på basens display",
+        "state": {
+          "celsius": "Celsius",
+          "fahrenheit": "Fahrenheit"
+        }
       }
     },
     "sensor": {
       "advertisement_signal_strength": {
         "name": "Signalstyrke ved seneste annoncering"
-      },
-      "alarm_temperature": {
-        "name": "Alarmtemperatur på basen"
       },
       "base_battery": {
         "name": "Basebatteri",
@@ -110,6 +126,9 @@
           "high": "Højt",
           "full": "Fuldt"
         }
+      },
+      "base_timer": {
+        "name": "Timer på basen"
       },
       "cooking_duration": {
         "name": "Madlavningshjælper: tilberedningstid"
@@ -146,6 +165,9 @@
       }
     },
     "switch": {
+      "base_sound": {
+        "name": "Alarmlyd på basen"
+      },
       "bluetooth_connection": {
         "name": "Bluetooth-forbindelse"
       },
@@ -155,11 +177,11 @@
     }
   },
   "exceptions": {
-    "alarm_not_confirmed": {
-      "message": "Basen bekræftede ikke den nye alarmtemperatur. Kontrollér alarmen på dens display."
+    "command_not_confirmed": {
+      "message": "Basen bekræftede ikke ændringen. Kontrollér dens display."
     },
-    "alarm_not_connected": {
-      "message": "Termometeret er ikke forbundet, så alarmen blev ikke ændret."
+    "command_not_connected": {
+      "message": "Termometeret er ikke forbundet, så intet blev ændret."
     },
     "no_connectable_adapter": {
       "message": "Der er ingen tilgængelig Bluetooth-adapter eller -proxy, der tillader forbindelser."

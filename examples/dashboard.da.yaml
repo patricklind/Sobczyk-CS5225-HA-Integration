@@ -33,11 +33,20 @@ views:
             entity: select.sobczyk_cs5225_5301_madlavningshjaelper_forvalg
             name: Forvalg
           - type: tile
-            entity: sensor.sobczyk_cs5225_5301_alarmtemperatur_pa_basen
-            name: Alarm på basen
+            entity: switch.sobczyk_cs5225_5301_alarmlyd_pa_basen
+            name: Alarmlyd
+          - type: tile
+            entity: number.sobczyk_cs5225_5301_alarmtemperatur_pa_basen
+            name: Alarmtemperatur
           - type: tile
             entity: binary_sensor.sobczyk_cs5225_5301_alarm_lyder
             name: Alarm lyder
+          - type: tile
+            entity: button.sobczyk_cs5225_5301_stop_alarmen_pa_basen
+            name: Stop alarm
+          - type: tile
+            entity: button.sobczyk_cs5225_5301_madlavningshjaelper_brug_malet_som_alarm_pa_basen
+            name: Brug målet som alarm
       - type: grid
         cards:
           - type: heading

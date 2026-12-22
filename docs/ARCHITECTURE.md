@@ -13,7 +13,7 @@ Advertisement ──► Home Assistant Bluetooth ──► ThermometerConnection
 
 | File | Responsibility |
 |---|---|
-| `protocol.py`, `models.py` | Decode frames and build the alarm command. No Bluetooth, no Home Assistant. |
+| `protocol.py`, `models.py` | Decode frames and build commands. No Bluetooth, no Home Assistant. |
 | `bluetooth.py` | Connect, subscribe, reconnect, clean up |
 | `coordinator.py` | Hold the latest data and tell the entities |
 | `cooking.py` | Calculate sessions, rates and estimates. Knows nothing about Bluetooth. |
@@ -34,10 +34,11 @@ so the integration causes no extra radio traffic while connected.
 and requires a valid probe or base frame before it creates anything. Another product with
 the same name but another format is rejected.
 
-**One command.** The integration enables notifications, which writes the standard
-Bluetooth descriptor. The only command sets the alarm temperature. It is sent once, when a
-user changes the entity, and counts as done when the base reports the new value. The rest of
-the command repeats the latest report, as the app does.
+**Few commands.** The integration enables notifications, which writes the standard
+Bluetooth descriptor. Commands set the alarm temperature, the sound and the unit of the
+base, or stop its alarm. Each is sent once, when a user asks for it, and counts as done when
+the base reports the new value. The rest of the command repeats the latest report, as the
+app does.
 
 **One device in Home Assistant.** The names of calculated entities start with "Cooking
 helper", so that they are not taken for functions of the hardware. They can be turned off.

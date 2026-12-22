@@ -8,16 +8,23 @@ from homeassistant.exceptions import HomeAssistantError
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.sobczyk_cs5225.models import ProbeFrame
+from custom_components.sobczyk_cs5225.models import BaseFrame, ProbeFrame
 from custom_components.sobczyk_cs5225.protocol import (
     COMMAND_CHARACTERISTIC_UUID,
     build_alarm_command,
+    build_base_command,
     decode_frame,
 )
 
-from .common import FakeThermometer, synthetic_probe, wait_for
+from .common import (
+    FakeThermometer,
+    synthetic_frame,
+    synthetic_probe,
+    wait_for,
+)
 
-ALARM = "number.sobczyk_cs5225_5301_set_alarm_temperature_on_base"
+SOUND = "switch.sobczyk_cs5225_5301_alarm_sound_on_base"
+ALARM = "number.sobczyk_cs5225_5301_alarm_temperature_on_base"
 
 
 async def _set(hass: HomeAssistant, value: int) -> None:
@@ -84,7 +91,9 @@ async def test_no_confirmation(
 ) -> None:
     """The command is not repeated, and the old value stays."""
     with (
-        patch("custom_components.sobczyk_cs5225.coordinator.ALARM_CONFIRM_TIMEOUT", 0),
+        patch(
+            "custom_components.sobczyk_cs5225.coordinator.COMMAND_CONFIRM_TIMEOUT", 0
+        ),
         pytest.raises(HomeAssistantError, match="did not confirm"),
     ):
         await _set(hass, 70)
@@ -128,3 +137,95 @@ async def test_not_connected(
     with pytest.raises(BleakError):
         await coordinator.connection.async_send_command(b"")
     client.write_gatt_char.assert_not_called()
+    with pytest.raises(HomeAssistantError):
+        await coordinator.async_set_sound(True)
+    client.write_gatt_char.assert_not_called()
+
+
+UNIT = "select.sobczyk_cs5225_5301_display_unit_on_base"
+STOP = "button.sobczyk_cs5225_5301_stop_alarm_on_base"
+COOKING = "sobczyk_cs5225_5301_cooking_helper"
+
+
+def _base(status: int) -> BaseFrame:
+    return BaseFrame(timer_seconds=300, battery_raw=187, status=status, probe_count=1)
+
+
+def _state(hass: HomeAssistant, entity_id: str) -> str:
+    state = hass.states.get(entity_id)
+    assert state is not None, entity_id
+    return state.state
+
+
+def test_base_command_matches_the_published_examples() -> None:
+    """The examples are in the FramesTest of Coffee0297/open-meat-probe."""
+    on, off = "CCAA0A0F012C0002004C", "CCAA0A0F012C0000004E"
+    assert build_base_command(_base(0), sound_on=True) == bytes.fromhex(on)
+    assert build_base_command(_base(2), sound_on=False) == bytes.fromhex(off)
+    assert build_base_command(_base(0x48), stop_alarm=True) == bytes.fromhex(off)
+
+
+def test_base_command_keeps_the_other_settings() -> None:
+    assert build_base_command(_base(0x7F), sound_on=False)[7] == 0x49
+    assert build_base_command(_base(0x7D), sound_on=True)[7] == 0x4B
+    assert build_base_command(_base(0x4A), fahrenheit=True)[7] == 0x4B
+    assert build_base_command(_base(0x4B), fahrenheit=False)[7] == 0x4A
+    assert build_base_command(_base(0x4B), stop_alarm=True)[7] == 0x03
+
+
+async def test_base_settings(
+    hass: HomeAssistant, loaded: MockConfigEntry, thermometer: FakeThermometer
+) -> None:
+    write = thermometer.client.write_gatt_char
+
+    def _accept(_: object, command: bytes, **kwargs: object) -> None:
+        payload = command[4:6] + bytes((187, command[7], 1))
+        thermometer.send(synthetic_frame(0x0F, payload))
+
+    async def _call(action: str, entity_id: str, **data: str) -> None:
+        domain, name = action.split(".")
+        await hass.services.async_call(
+            domain, name, {"entity_id": entity_id, **data}, blocking=True
+        )
+
+    write.side_effect = _accept
+    assert (_state(hass, SOUND), _state(hass, UNIT)) == ("off", "celsius")
+    await _call("switch.turn_on", SOUND)
+    await _call("switch.turn_on", SOUND)
+    await _call("select.select_option", UNIT, option="fahrenheit")
+    assert (_state(hass, SOUND), _state(hass, UNIT)) == ("on", "fahrenheit")
+    await _call("switch.turn_off", SOUND)
+    assert (_state(hass, SOUND), _state(hass, UNIT)) == ("off", "fahrenheit")
+    assert write.await_count == 3
+
+    assert _state(hass, STOP) == "unavailable"
+    thermometer.send(synthetic_frame(0x0F, bytes((0, 9, 169, 0x4A, 1))))
+    assert _state(hass, STOP) == "unknown"
+    await _call("button.press", STOP)
+    assert write.await_count == 4
+    assert _state(hass, STOP) == "unavailable"
+    assert _state(hass, SOUND) == "on"
+
+
+async def test_use_target_as_alarm(
+    hass: HomeAssistant, loaded: MockConfigEntry, thermometer: FakeThermometer
+) -> None:
+    button = f"button.{COOKING}_use_target_as_alarm_on_base"
+    assert _state(hass, button) == "unavailable"
+    await hass.services.async_call(
+        "select",
+        "select_option",
+        {"entity_id": f"select.{COOKING}_cooking_preset", "option": "fish"},
+        blocking=True,
+    )
+    write = thermometer.client.write_gatt_char
+    write.assert_not_called()
+    assert _state(hass, button) == "unknown"
+    write.side_effect = lambda *args, **kwargs: thermometer.send(
+        synthetic_probe(24, alarm=63)
+    )
+    await hass.services.async_call(
+        "button", "press", {"entity_id": button}, blocking=True
+    )
+    write.assert_awaited_once()
+    assert _state(hass, ALARM) == "63"

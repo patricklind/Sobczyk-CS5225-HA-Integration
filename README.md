@@ -6,7 +6,7 @@
 thermometer directly over Bluetooth. No phone app, cloud or account.
 
 > [!WARNING]
-> **Experimental (0.1.0-alpha.1).** It has been set up once with a physical CS5225 and shows
+> **Experimental (0.1.0-alpha.2).** It has been set up once with a physical CS5225 and shows
 > its readings. Long sessions, most temperatures and the alarm states are untested. See
 > [what is verified](docs/HARDWARE_VALIDATION.md). Keep another thermometer at hand when
 > food safety depends on it.
@@ -30,8 +30,8 @@ flowchart LR
 ```
 
 > [!NOTE]
-> The integration sends nothing to the thermometer on its own. The only command sets the
-> alarm on the base, when you change it.
+> The integration sends nothing to the thermometer on its own. It only sends a command when
+> you, or your automation, change a setting of the base.
 
 ## Features
 
@@ -40,8 +40,10 @@ flowchart LR
 | Entity | Shows |
 |---|---|
 | Meat temperature | Whole degrees |
-| Alarm temperature on base | The alarm that the base uses |
-| Set alarm temperature on base (number) | **Experimental.** Changes that alarm, 1–100 °C |
+| Alarm temperature on base (number) | The alarm of the base. You can change it, 1–100 °C |
+| Alarm sound on base (switch) | **Experimental.** Whether the base may make sounds |
+| Stop alarm on base (button) | **Experimental.** Available while the alarm sounds |
+| Display unit on base (select) | **Experimental.** Celsius or Fahrenheit on its display |
 | Alarm sounding | Whether the base beeps |
 | Probe battery, base battery | Low, medium, high or full |
 | Connected, probe signal | Whether the base and the probe can be heard |
@@ -53,6 +55,7 @@ them off in the options.
 | Entity | Shows |
 |---|---|
 | Target temperature, cooking preset | Your target, or one for poultry, minced meat, whole cuts, fish or leftovers |
+| Use target as alarm on base (button) | Sends your target to the base |
 | Cooking session (switch) | Starts and ends a session |
 | Duration, progress, session minimum and maximum | The current session |
 | Temperature change rate | Degrees per minute, negative while cooling |
@@ -60,8 +63,8 @@ them off in the options.
 
 > [!NOTE]
 > The cooking helper does not change anything on the thermometer. If you set a target of
-> 74 °C, the alarm on the base stays where it was. Set that one separately, or use a
-> [notification](examples/automations.yaml).
+> 74 °C, the alarm on the base stays where it was. Press "Use target as alarm on
+> base" to send it, or use a [notification](examples/automations.yaml).
 
 > [!CAUTION]
 > The estimate does not guarantee that food is safe. The presets are the USDA's safe
@@ -98,9 +101,9 @@ Bluetooth proxy that allows connections.
 
 - The base accepts one connection. While Home Assistant uses it, the phone app cannot
   connect. Turn off the "Bluetooth connection" switch to release it.
-- Setting the alarm on the base has not been tested on a CS5225. The command worked on a
-  thermometer of the same family. Home Assistant shows an error if the base does not
-  confirm the new value.
+- The sound, the unit and stopping an alarm have not been tested on a CS5225. The first two
+  worked on a thermometer of the same family; stopping an alarm comes from the vendor app.
+  Home Assistant shows an error if the base does not confirm a change.
 - The thermometer has no ambient sensor and reports no battery percentage, charging state
   or usable firmware version, so there are no entities for them.
 - Battery levels and most alarm and signal states come from documentation of the same

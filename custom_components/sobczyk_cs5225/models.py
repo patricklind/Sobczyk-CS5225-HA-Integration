@@ -61,6 +61,26 @@ class BaseFrame:
     probe_count: int
 
     @property
+    def fahrenheit(self) -> bool:
+        """Return whether the display of the base shows Fahrenheit."""
+        return bool(self.status & 0x01)
+
+    @property
+    def pairing(self) -> bool:
+        """Return whether the base is pairing with a probe."""
+        return bool(self.status & 0x04)
+
+    @property
+    def timer_running(self) -> bool:
+        """Return whether the timer of the base is running."""
+        return bool(self.status & 0x08)
+
+    @property
+    def sound_on(self) -> bool:
+        """Return whether the base is allowed to make sounds."""
+        return bool(self.status & 0x02)
+
+    @property
     def alarm_sounding(self) -> bool:
         """Return whether the base is beeping."""
         return bool(self.status & 0x40)

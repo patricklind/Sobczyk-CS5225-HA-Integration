@@ -63,8 +63,8 @@ A notification holds one or more frames of 10 bytes:
 |---|---|---|
 | 4 | Temperature in °C, plus 50 | CS5225 at 28–31 °C |
 | 5 | Battery, raw | CS5225 (present), meaning from App |
-| 6 | Food type chosen in the app | CS5225 (value 7), meaning from App |
-| 7 | Alarm temperature in °C, plus 50 | CS5225 at 77 °C |
+| 6 | Food type chosen in the app | CS5225 (values 7 and 0), meaning from App |
+| 7 | Alarm temperature in °C, plus 50 | CS5225 at 77, 78 and 52 °C |
 | 8, bit 0 | Battery low | App |
 | 8, bit 1 | Alarm temperature reached | App |
 | 8, bit 2 | Data received from the probe | CS5225 (always set), meaning from App |
@@ -116,8 +116,10 @@ come from the app and have not been checked against a battery that runs down.
 
 ## Commands
 
-Commands have the header `CC AA 0A` and the same checksum. This project uses one, type
-`01`, which sets the alarm temperature of probe 1:
+Commands have the header `CC AA 0A` and the same checksum. This project uses two
+types.
+
+Type `01` sets the alarm temperature of probe 1:
 
 | Byte | Value |
 |---|---|
@@ -131,6 +133,25 @@ Commands have the header `CC AA 0A` and the same checksum. This project uses one
 its next probe report has the new alarm temperature.
 
 Evidence: [open-meat-probe](https://github.com/Coffee0297/open-meat-probe/blob/main/docs/PROTOCOL.md)
-reports it as confirmed on a thermometer with the same version bytes as the CS5225. **It has
-not been tested on a CS5225.** The app has other commands, for the unit, sound and timer.
-This project does not contain them.
+reports it as confirmed on a thermometer with the same version bytes as the CS5225. A CS5225
+changed its alarm from 77 to 78 °C after this command and reported the new value.
+
+Type `0F` changes settings of the base. This project uses it for the sound, the unit
+and to stop an alarm:
+
+| Byte | Value |
+|---|---|
+| d0, d1 | The timer from the latest report |
+| d2, d4 | 0 |
+| d3 | Bit 0 Fahrenheit, bit 1 sound, bit 3 timer running, bit 6 alarm. Bits that do not change repeat the latest report. |
+
+`CC AA 0A 0F 01 2C 00 02 00 4C` turns the sound on and `CC AA 0A 0F 01 2C 00 00 00 4E`
+turns it off, with the timer at 300 seconds. To stop an alarm, bits 3 and 6 are cleared.
+
+The source is the same. There, the sound and the unit are confirmed on the related
+thermometer; stopping an alarm comes from reading the app and is not confirmed. **None of
+this has been tested on a CS5225.** The app repeats the stop command up to 6 times. This
+project sends it once and reports an error if the alarm goes on.
+
+The timer is left out: starting it made the related base beep at once, and its use is
+unknown.

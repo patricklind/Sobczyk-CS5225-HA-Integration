@@ -3,6 +3,24 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
 follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.0-alpha.2] - 2026-12-23
+
+Still experimental; see
+[HARDWARE_VALIDATION.md](https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/blob/main/docs/HARDWARE_VALIDATION.md).
+
+### Added
+
+- Experimental, not yet tested on a CS5225: turn the alarm sound of the base on or off,
+  stop a sounding alarm, and choose the unit on the display.
+- Button that sends the target of the cooking helper to the base as its alarm.
+- Diagnostic entities for the timer of the base and probe pairing, off by default.
+
+### Changed
+
+- One entity for the alarm temperature on the base, which shows and changes it. The separate
+  sensor with the same value is removed. If you use it, switch to the number.
+- Setting the alarm temperature from Home Assistant worked on a CS5225.
+
 ## [0.1.0-alpha.1] - 2026-12-23
 
 First experimental version. It has been set up once with a physical CS5225 and shows its
@@ -27,4 +45,5 @@ readings. Much is still untested; see
   not been checked on a CS5225.
 - Setting the alarm on the base has not been tested on a CS5225 either.
 
+[0.1.0-alpha.2]: https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/releases/tag/v0.1.0-alpha.2
 [0.1.0-alpha.1]: https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/releases/tag/v0.1.0-alpha.1

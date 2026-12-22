@@ -47,11 +47,6 @@ class CookingSensorDescription(SensorEntityDescription):
     value_fn: Callable[[CookingTracker, datetime], StateType]
 
 
-def _alarm_temperature(coordinator: ThermometerCoordinator) -> int | None:
-    probe = coordinator.data.probe
-    return probe.alarm_temperature if probe else None
-
-
 def _probe_battery(coordinator: ThermometerCoordinator) -> BatteryLevel | None:
     probe = coordinator.data.probe
     return probe_battery_level(probe.battery_raw) if probe else None
@@ -85,15 +80,6 @@ THERMOMETER_SENSORS: tuple[ThermometerSensorDescription, ...] = (
         available_fn=lambda coordinator: coordinator.probe_fresh,
     ),
     ThermometerSensorDescription(
-        key="alarm_temperature",
-        translation_key="alarm_temperature",
-        device_class=SensorDeviceClass.TEMPERATURE,
-        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
-        suggested_display_precision=0,
-        value_fn=_alarm_temperature,
-        available_fn=lambda coordinator: coordinator.probe_fresh,
-    ),
-    ThermometerSensorDescription(
         key="probe_battery",
         translation_key="probe_battery",
         device_class=SensorDeviceClass.ENUM,
@@ -109,6 +95,18 @@ THERMOMETER_SENSORS: tuple[ThermometerSensorDescription, ...] = (
         options=list(BatteryLevel),
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=_base_battery,
+        available_fn=lambda coordinator: coordinator.base_fresh,
+    ),
+    ThermometerSensorDescription(
+        key="base_timer",
+        translation_key="base_timer",
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.SECONDS,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        value_fn=lambda coordinator: (
+            base.timer_seconds if (base := coordinator.data.base) else None
+        ),
         available_fn=lambda coordinator: coordinator.base_fresh,
     ),
     ThermometerSensorDescription(

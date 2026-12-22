@@ -28,7 +28,7 @@ async def _call(
 
 async def test_initial_states(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
     assert _state(hass, f"sensor.{DEVICE}_meat_temperature") == "24"
-    assert _state(hass, f"sensor.{DEVICE}_alarm_temperature_on_base") == "52"
+    assert _state(hass, f"number.{DEVICE}_alarm_temperature_on_base") == "52"
     assert _state(hass, f"sensor.{DEVICE}_probe_battery") == "full"
     assert _state(hass, f"sensor.{DEVICE}_base_battery") == "full"
     assert _state(hass, f"binary_sensor.{DEVICE}_connected") == "on"
@@ -50,15 +50,18 @@ async def test_unconfirmed_entities_are_disabled(
     }
     assert disabled == {
         "alarm_reached",
+        "base_timer",
+        "base_timer_running",
         "last_communication",
         "probe_battery_low",
+        "probe_pairing",
         "signal_strength",
     }
 
 
 async def test_unique_ids(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
     entities = er.async_entries_for_config_entry(er.async_get(hass), loaded.entry_id)
-    assert len({entity.unique_id for entity in entities}) == len(entities) == 25
+    assert len({entity.unique_id for entity in entities}) == len(entities) == 31
 
 
 async def test_lost_probe_signal_hides_the_temperature(

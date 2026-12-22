@@ -43,7 +43,8 @@ Home Assistant uses the only connection. Turn off the **Bluetooth connection** s
 
 Entities whose names start with **Cooking helper** only work inside Home Assistant. The session values stay empty until you turn on **Cooking session** and a
 new reading arrives. To change the
-alarm on the base, use **Set alarm temperature on base**.
+alarm on the base, use **Alarm temperature on base** and **Alarm sound on base**. The
+button **Cooking helper: use target as alarm on base** copies your target to it.
 
 If that gives an error, the base did not report the new value within 10 seconds. The command
 is not repeated. Check the display, and report it with the diagnostics.

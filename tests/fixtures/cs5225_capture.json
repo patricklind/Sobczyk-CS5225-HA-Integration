@@ -7,6 +7,10 @@
     {"seconds": 5.54, "temperature": 28},
     {"seconds": 35.81, "temperature": 30}
   ],
+  "later_reports": {
+    "description": "Received by Home Assistant from the same thermometer on 2026-12-22, after its alarm was changed. The display was not noted.",
+    "data": ["ccdd0a0f012cad000195", "ccdd0a0f012cac000194", "ccdd0a014b9e006604ad"]
+  },
   "notifications": [
     {"seconds": 0.18, "data": "ccdd0aff10150f0200ec"},
     {"seconds": 0.18, "data": "ccdd0a0f012cae000196"},

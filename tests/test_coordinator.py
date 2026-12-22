@@ -148,6 +148,17 @@ async def test_separate_cooking_device_is_merged(
         assert moved is None
 
 
+async def test_old_alarm_sensor_is_removed(
+    hass: HomeAssistant, entry: MockConfigEntry, thermometer: FakeThermometer
+) -> None:
+    entities = er.async_get(hass)
+    old = entities.async_get_or_create(
+        "sensor", DOMAIN, f"{ADDRESS}_alarm_temperature", config_entry=entry
+    )
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    assert entities.async_get(old.entity_id) is None
+
+
 async def test_cooking_entities_go_away_with_the_option(
     hass: HomeAssistant, loaded: MockConfigEntry
 ) -> None:

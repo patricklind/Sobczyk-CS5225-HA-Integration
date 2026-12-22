@@ -1,7 +1,7 @@
 """The JOYBIBIQ frame format used by the Sobczyk CS5225.
 
 This module has no Home Assistant or Bluetooth dependencies. It decodes data sent
-by the thermometer and builds one command, which sets the alarm temperature.
+by the thermometer and builds the commands that a user can ask for.
 
 Evidence for every field is recorded in docs/PROTOCOL.md.
 """
@@ -114,6 +114,33 @@ def build_alarm_command(probe: ProbeFrame, alarm_temperature: int) -> bytes:
             alarm_temperature + TEMPERATURE_OFFSET,
             probe.status & 0xF0,
         )
+    )
+    return body + bytes((checksum(body),))
+
+
+def build_base_command(
+    base: BaseFrame,
+    *,
+    sound_on: bool | None = None,
+    fahrenheit: bool | None = None,
+    stop_alarm: bool = False,
+) -> bytes:
+    """Return the command that changes settings of the base.
+
+    Everything that is not given repeats the latest report from the base. Stopping
+    the alarm also stops the timer, as in the vendor app.
+    """
+    flags = (
+        0x01 * (base.fahrenheit if fahrenheit is None else fahrenheit)
+        | 0x02 * (base.sound_on if sound_on is None else sound_on)
+        | 0x08 * (base.timer_running and not stop_alarm)
+        | 0x40 * (base.alarm_sounding and not stop_alarm)
+    )
+    body = (
+        COMMAND_HEADER
+        + bytes((TYPE_BASE,))
+        + base.timer_seconds.to_bytes(2, "big")
+        + bytes((0, flags, 0))
     )
     return body + bytes((checksum(body),))
 

@@ -18,6 +18,7 @@ BLUETOOTH_CONNECTION = SwitchEntityDescription(
     translation_key="bluetooth_connection",
     entity_category=EntityCategory.CONFIG,
 )
+BASE_SOUND = SwitchEntityDescription(key="base_sound", translation_key="base_sound")
 COOKING_SESSION = SwitchEntityDescription(
     key="session", translation_key="cooking_session"
 )
@@ -31,10 +32,36 @@ async def async_setup_entry(
     """Set up the switches."""
     runtime = entry.runtime_data
     async_add_entities(
-        [BluetoothConnectionSwitch(runtime.thermometer, BLUETOOTH_CONNECTION)]
+        [
+            BaseSoundSwitch(runtime.thermometer, BASE_SOUND),
+            BluetoothConnectionSwitch(runtime.thermometer, BLUETOOTH_CONNECTION),
+        ]
     )
     if runtime.cooking is not None:
         async_add_entities([CookingSessionSwitch(runtime.cooking, COOKING_SESSION)])
+
+
+class BaseSoundSwitch(ThermometerEntity, SwitchEntity):
+    """The sound of the base. Changing it sends a command."""
+
+    @property
+    def available(self) -> bool:
+        """Return whether the base can be told."""
+        return self.coordinator.base_fresh
+
+    @property
+    def is_on(self) -> bool | None:
+        """Return what the base reports."""
+        base = self.coordinator.data.base
+        return None if base is None else base.sound_on
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Turn the sound on."""
+        await self.coordinator.async_set_sound(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Turn the sound off."""
+        await self.coordinator.async_set_sound(False)
 
 
 class BluetoothConnectionSwitch(ThermometerEntity, SwitchEntity):

@@ -65,6 +65,28 @@ THERMOMETER_BINARY_SENSORS: tuple[ThermometerBinarySensorDescription, ...] = (
         available_fn=lambda coordinator: coordinator.probe_fresh,
     ),
     ThermometerBinarySensorDescription(
+        key="base_timer_running",
+        translation_key="base_timer_running",
+        device_class=BinarySensorDeviceClass.RUNNING,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        is_on_fn=lambda coordinator: (
+            base.timer_running if (base := coordinator.data.base) else None
+        ),
+        available_fn=lambda coordinator: coordinator.base_fresh,
+    ),
+    ThermometerBinarySensorDescription(
+        key="probe_pairing",
+        translation_key="probe_pairing",
+        device_class=BinarySensorDeviceClass.RUNNING,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        is_on_fn=lambda coordinator: (
+            base.pairing if (base := coordinator.data.base) else None
+        ),
+        available_fn=lambda coordinator: coordinator.base_fresh,
+    ),
+    ThermometerBinarySensorDescription(
         key="probe_battery_low",
         translation_key="probe_battery_low",
         device_class=BinarySensorDeviceClass.BATTERY,

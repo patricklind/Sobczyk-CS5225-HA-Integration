@@ -27,15 +27,15 @@ from .const import (
 from .cooking import CookingTracker
 from .exceptions import SobczykError
 from .models import BaseFrame, Frame, ProbeFrame, ThermometerData
-from .protocol import TYPE_PROBE_1, build_alarm_command
+from .protocol import TYPE_PROBE_1, build_alarm_command, build_base_command
 from .store import EntryStore
 
 _LOGGER = logging.getLogger(__name__)
 
 STALE_CHECK_INTERVAL: Final = timedelta(seconds=15)
 COOKING_UPDATE_INTERVAL: Final = timedelta(seconds=30)
-# The thermometer reports the new alarm temperature when it has accepted it.
-ALARM_CONFIRM_TIMEOUT: Final = 10
+# The thermometer reports a new setting when it has accepted it.
+COMMAND_CONFIRM_TIMEOUT: Final = 10
 
 SECTION_CONNECTION: Final = "connection_enabled"
 SECTION_COOKING: Final = "cooking"
@@ -120,35 +120,80 @@ class ThermometerCoordinator(DataUpdateCoordinator[ThermometerData]):
         self.async_update_listeners()
 
     async def async_set_alarm_temperature(self, value: int) -> None:
-        """Set the alarm on the base, and wait until the base reports it."""
+        """Set the alarm on the base."""
         async with self._command_lock:
             if (probe := self.data.probe) is None or not self.probe_fresh:
-                raise HomeAssistantError(
-                    translation_domain=DOMAIN, translation_key="alarm_not_connected"
-                )
-            if probe.alarm_temperature == value:
-                return
-            confirmed = asyncio.Event()
+                raise self._not_connected()
+            await self._async_command(
+                build_alarm_command(probe, value),
+                lambda data: (
+                    data.probe is not None and data.probe.alarm_temperature == value
+                ),
+            )
 
-            @callback
-            def _check() -> None:
-                if self.data.probe and self.data.probe.alarm_temperature == value:
-                    confirmed.set()
+    async def async_set_sound(self, sound_on: bool) -> None:
+        """Turn the sound of the base on or off."""
+        await self._async_base_command(
+            lambda base: build_base_command(base, sound_on=sound_on),
+            lambda base: base.sound_on is sound_on,
+        )
 
-            unsubscribe = self.async_add_listener(_check)
-            try:
-                await self.connection.async_send_command(
-                    build_alarm_command(probe, value)
-                )
-                async with asyncio.timeout(ALARM_CONFIRM_TIMEOUT):
-                    await confirmed.wait()
-            except (BleakError, TimeoutError, EOFError, SobczykError) as err:
-                _LOGGER.debug("Setting the alarm failed: %r", err)
-                raise HomeAssistantError(
-                    translation_domain=DOMAIN, translation_key="alarm_not_confirmed"
-                ) from err
-            finally:
-                unsubscribe()
+    async def async_set_fahrenheit(self, fahrenheit: bool) -> None:
+        """Choose the unit on the display of the base."""
+        await self._async_base_command(
+            lambda base: build_base_command(base, fahrenheit=fahrenheit),
+            lambda base: base.fahrenheit is fahrenheit,
+        )
+
+    async def async_stop_alarm(self) -> None:
+        """Stop the alarm that is sounding."""
+        await self._async_base_command(
+            lambda base: build_base_command(base, stop_alarm=True),
+            lambda base: not base.alarm_sounding,
+        )
+
+    async def _async_base_command(
+        self, build: Callable[[BaseFrame], bytes], is_done: Callable[[BaseFrame], bool]
+    ) -> None:
+        async with self._command_lock:
+            if (base := self.data.base) is None or not self.base_fresh:
+                raise self._not_connected()
+            await self._async_command(
+                build(base),
+                lambda data: data.base is not None and is_done(data.base),
+            )
+
+    @staticmethod
+    def _not_connected() -> HomeAssistantError:
+        return HomeAssistantError(
+            translation_domain=DOMAIN, translation_key="command_not_connected"
+        )
+
+    async def _async_command(
+        self, command: bytes, is_done: Callable[[ThermometerData], bool]
+    ) -> None:
+        """Send a command once, and wait until the thermometer reports the change."""
+        if is_done(self.data):
+            return
+        confirmed = asyncio.Event()
+
+        @callback
+        def _check() -> None:
+            if is_done(self.data):
+                confirmed.set()
+
+        unsubscribe = self.async_add_listener(_check)
+        try:
+            await self.connection.async_send_command(command)
+            async with asyncio.timeout(COMMAND_CONFIRM_TIMEOUT):
+                await confirmed.wait()
+        except (BleakError, TimeoutError, EOFError, SobczykError) as err:
+            _LOGGER.debug("The command failed: %r", err)
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="command_not_confirmed"
+            ) from err
+        finally:
+            unsubscribe()
 
     @callback
     def _handle_frames(self, frames: list[Frame]) -> None:

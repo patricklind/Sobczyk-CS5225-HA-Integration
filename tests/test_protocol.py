@@ -194,3 +194,13 @@ def test_capture_from_a_physical_cs5225() -> None:
             -1
         ]
         assert abs(latest.temperature - reading["temperature"]) <= 1
+
+
+def test_reports_after_the_alarm_was_changed() -> None:
+    """The alarm and the food type differ from the first capture."""
+    path = Path(__file__).parent / "fixtures" / "cs5225_capture.json"
+    reports = json.loads(path.read_text())["later_reports"]["data"]
+    *bases, probe = (decode_frame(bytes.fromhex(data)) for data in reports)
+    assert all(isinstance(b, BaseFrame) and b.timer_seconds == 300 for b in bases)
+    assert isinstance(probe, ProbeFrame)
+    assert (probe.temperature, probe.alarm_temperature, probe.food_type) == (25, 52, 0)

@@ -41,6 +41,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SobczykConfigEntry) -> b
     await store.async_load()
 
     register_thermometer(hass, entry)
+    _remove_old_alarm_sensor(hass, entry)
     thermometer = ThermometerCoordinator(hass, entry, store)
     cooking: CookingCoordinator | None = None
     if entry.options.get(CONF_COOKING_ENABLED, DEFAULT_COOKING_ENABLED):
@@ -83,6 +84,15 @@ def _remove_cooking_entities(hass: HomeAssistant, entry: SobczykConfigEntry) -> 
     for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
         if entity.unique_id.startswith(prefix):
             registry.async_remove(entity.entity_id)
+
+
+def _remove_old_alarm_sensor(hass: HomeAssistant, entry: SobczykConfigEntry) -> None:
+    """Remove the sensor of 0.1.0-alpha.1 that showed the same as the alarm number."""
+    registry = er.async_get(hass)
+    if entity_id := registry.async_get_entity_id(
+        "sensor", DOMAIN, f"{entry.data[CONF_ADDRESS]}_alarm_temperature"
+    ):
+        registry.async_remove(entity_id)
 
 
 def _remove_old_cooking_device(hass: HomeAssistant, entry: SobczykConfigEntry) -> None:

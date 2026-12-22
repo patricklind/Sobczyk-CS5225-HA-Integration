@@ -53,6 +53,9 @@
       "alarm_sounding": {
         "name": "Alarm sounding"
       },
+      "base_timer_running": {
+        "name": "Timer running on base"
+      },
       "connected": {
         "name": "Connected"
       },
@@ -61,6 +64,9 @@
       },
       "probe_battery_low": {
         "name": "Probe battery low"
+      },
+      "probe_pairing": {
+        "name": "Probe pairing"
       },
       "probe_signal": {
         "name": "Probe signal"
@@ -72,11 +78,17 @@
       },
       "retry_connection": {
         "name": "Retry connection"
+      },
+      "stop_alarm": {
+        "name": "Stop alarm on base"
+      },
+      "use_target_as_alarm": {
+        "name": "Cooking helper: use target as alarm on base"
       }
     },
     "number": {
       "base_alarm": {
-        "name": "Set alarm temperature on base"
+        "name": "Alarm temperature on base"
       },
       "cooking_target": {
         "name": "Cooking helper: target temperature"
@@ -93,14 +105,18 @@
           "fish": "Fish",
           "leftovers": "Leftovers"
         }
+      },
+      "display_unit": {
+        "name": "Display unit on base",
+        "state": {
+          "celsius": "Celsius",
+          "fahrenheit": "Fahrenheit"
+        }
       }
     },
     "sensor": {
       "advertisement_signal_strength": {
         "name": "Signal strength at last advertisement"
-      },
-      "alarm_temperature": {
-        "name": "Alarm temperature on base"
       },
       "base_battery": {
         "name": "Base battery",
@@ -110,6 +126,9 @@
           "high": "High",
           "full": "Full"
         }
+      },
+      "base_timer": {
+        "name": "Timer on base"
       },
       "cooking_duration": {
         "name": "Cooking helper: cooking duration"
@@ -146,6 +165,9 @@
       }
     },
     "switch": {
+      "base_sound": {
+        "name": "Alarm sound on base"
+      },
       "bluetooth_connection": {
         "name": "Bluetooth connection"
       },
@@ -155,11 +177,11 @@
     }
   },
   "exceptions": {
-    "alarm_not_confirmed": {
-      "message": "The base did not confirm the new alarm temperature. Check the alarm on its display."
+    "command_not_confirmed": {
+      "message": "The base did not confirm the change. Check its display."
     },
-    "alarm_not_connected": {
-      "message": "The thermometer is not connected, so the alarm was not changed."
+    "command_not_connected": {
+      "message": "The thermometer is not connected, so nothing was changed."
     },
     "no_connectable_adapter": {
       "message": "No Bluetooth adapter or proxy that allows connections is available."

@@ -1,15 +1,25 @@
 """Selects for the Sobczyk CS5225 integration."""
 
 from homeassistant.components.select import SelectEntity, SelectEntityDescription
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .cooking import CookingPreset
 from .coordinator import SobczykConfigEntry
-from .entity import CookingEntity
+from .entity import CookingEntity, ThermometerEntity
 
 PARALLEL_UPDATES = 0
 
+CELSIUS = "celsius"
+FAHRENHEIT = "fahrenheit"
+
+DISPLAY_UNIT = SelectEntityDescription(
+    key="display_unit",
+    translation_key="display_unit",
+    entity_category=EntityCategory.CONFIG,
+    options=[CELSIUS, FAHRENHEIT],
+)
 COOKING_PRESET = SelectEntityDescription(
     key="preset", translation_key="cooking_preset", options=list(CookingPreset)
 )
@@ -20,9 +30,31 @@ async def async_setup_entry(
     entry: SobczykConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up the cooking preset."""
-    if (cooking := entry.runtime_data.cooking) is not None:
-        async_add_entities([CookingPresetSelect(cooking, COOKING_PRESET)])
+    """Set up the selects."""
+    runtime = entry.runtime_data
+    async_add_entities([DisplayUnitSelect(runtime.thermometer, DISPLAY_UNIT)])
+    if runtime.cooking is not None:
+        async_add_entities([CookingPresetSelect(runtime.cooking, COOKING_PRESET)])
+
+
+class DisplayUnitSelect(ThermometerEntity, SelectEntity):
+    """The unit on the display of the base. Changing it sends a command."""
+
+    @property
+    def available(self) -> bool:
+        """Return whether the base can be told."""
+        return self.coordinator.base_fresh
+
+    @property
+    def current_option(self) -> str | None:
+        """Return the unit that the base reports."""
+        if (base := self.coordinator.data.base) is None:
+            return None
+        return FAHRENHEIT if base.fahrenheit else CELSIUS
+
+    async def async_select_option(self, option: str) -> None:
+        """Change the unit."""
+        await self.coordinator.async_set_fahrenheit(option == FAHRENHEIT)
 
 
 class CookingPresetSelect(CookingEntity, SelectEntity):

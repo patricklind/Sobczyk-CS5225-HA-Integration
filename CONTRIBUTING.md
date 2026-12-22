@@ -19,8 +19,8 @@ uv run mypy
 
 - **Never invent protocol details.** Every field needs a source and a level of evidence in
   [docs/PROTOCOL.md](docs/PROTOCOL.md).
-- **Do not add commands lightly.** The only one is the alarm temperature, sent when a user
-  changes it. Another needs published evidence that it works on this hardware family and a
+- **Do not add commands lightly.** They are only sent when a user asks for them, and never
+  repeated. Another needs published evidence that it works on this hardware family and a
   discussion in an issue first. Nothing may ever write to the firmware update service.
 - Mark synthetic test data as synthetic. It is not evidence of compatibility.
 - Do not commit captures that contain addresses, or other personal data.

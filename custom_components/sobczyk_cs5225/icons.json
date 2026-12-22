@@ -6,22 +6,36 @@
     },
     "button": {
       "reset_session": { "default": "mdi:restart" },
-      "retry_connection": { "default": "mdi:bluetooth-connect" }
+      "retry_connection": { "default": "mdi:bluetooth-connect" },
+      "stop_alarm": { "default": "mdi:alarm-off" },
+      "use_target_as_alarm": { "default": "mdi:thermometer-check" }
     },
     "number": {
       "base_alarm": { "default": "mdi:thermometer-alert" }
     },
     "select": {
-      "cooking_preset": { "default": "mdi:food-variant" }
+      "cooking_preset": { "default": "mdi:food-variant" },
+      "display_unit": {
+        "default": "mdi:temperature-celsius",
+        "state": {
+          "fahrenheit": "mdi:temperature-fahrenheit"
+        }
+      }
     },
     "sensor": {
-      "alarm_temperature": { "default": "mdi:thermometer-alert" },
       "base_battery": { "default": "mdi:battery" },
+      "base_timer": { "default": "mdi:timer-outline" },
       "cooking_progress": { "default": "mdi:progress-clock" },
       "probe_battery": { "default": "mdi:battery" },
       "temperature_rate": { "default": "mdi:chart-line-variant" }
     },
     "switch": {
+      "base_sound": {
+        "default": "mdi:volume-high",
+        "state": {
+          "off": "mdi:volume-off"
+        }
+      },
       "bluetooth_connection": { "default": "mdi:bluetooth" },
       "cooking_session": { "default": "mdi:pot-steam" }
     }

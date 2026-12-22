@@ -33,11 +33,20 @@ views:
             entity: select.sobczyk_cs5225_5301_cooking_helper_cooking_preset
             name: Preset
           - type: tile
-            entity: sensor.sobczyk_cs5225_5301_alarm_temperature_on_base
-            name: Alarm set on base
+            entity: switch.sobczyk_cs5225_5301_alarm_sound_on_base
+            name: Alarm sound
+          - type: tile
+            entity: number.sobczyk_cs5225_5301_alarm_temperature_on_base
+            name: Alarm temperature
           - type: tile
             entity: binary_sensor.sobczyk_cs5225_5301_alarm_sounding
             name: Alarm on base
+          - type: tile
+            entity: button.sobczyk_cs5225_5301_stop_alarm_on_base
+            name: Stop alarm
+          - type: tile
+            entity: button.sobczyk_cs5225_5301_cooking_helper_use_target_as_alarm_on_base
+            name: Use target as alarm
       - type: grid
         cards:
           - type: heading
