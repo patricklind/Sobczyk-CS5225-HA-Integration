@@ -13,24 +13,14 @@
 
 1. Open HACS, then three dots > **Custom repositories**.
 2. Add `https://github.com/patricklind/Sobczyk-CS5225-HA-Integration` with the type **Integration**.
-3. Open **Sobczyk CS5225** in HACS and choose **Download**. See
-   [versions in HACS](#versions-in-hacs) about the version it offers.
+3. Open **Sobczyk CS5225** in HACS and choose **Download**.
 4. Restart Home Assistant.
 
 HACS shows new versions as updates. Restart Home Assistant after each update. Read the
 [changelog](../CHANGELOG.md) first; it marks breaking changes.
 
-### Versions in HACS
-
-All releases are pre-releases for now. HACS ignores those unless you ask for them, and
-offers the newest commit instead, such as `b7458ec`. To get the releases:
-
-1. Go to **Settings > Devices & services > Entities** and search for `sobczyk`. Show
-   disabled entities in the filter.
-2. Open the switch **Pre-release** that belongs to HACS, enable it, and wait half a minute.
-3. Turn the switch on.
-
-HACS then compares version numbers, and commits no longer show up as updates.
+If HACS still shows a commit, such as `b7458ec`, instead of a version number, open three
+dots > **Update information** for the integration.
 
 ## Manually
 

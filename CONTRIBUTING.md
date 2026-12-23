@@ -38,10 +38,9 @@ The release workflow sees that the version has no tag yet. It runs all checks, b
 ZIP, creates the tag and publishes the release. If a check fails, nothing is published, and
 the next push to `main` tries again.
 
-Commits that keep the version make no release, but HACS offers them as updates to everyone
-who has not turned on pre-releases. Collect small changes on a branch until the next
-version.
+Commits that keep the version make no release, and HACS does not offer them.
 
-A version with a suffix becomes a pre-release. Do not publish a version without a suffix
-before the open items in [docs/HARDWARE_VALIDATION.md](docs/HARDWARE_VALIDATION.md) are
-checked.
+A version with a suffix, such as `0.2.0-beta.1`, becomes a pre-release, which HACS only offers
+to those who ask for it. Use one for changes that write to the thermometer in a new way, until
+they have been tried on a real one. A version without a suffix does not mean that everything
+is verified; [docs/HARDWARE_VALIDATION.md](docs/HARDWARE_VALIDATION.md) says what is.

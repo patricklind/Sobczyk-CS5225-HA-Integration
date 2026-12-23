@@ -3,6 +3,17 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
 follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-12-23
+
+The first normal release, so HACS shows a version number and offers it by itself. The code is
+the same as in 0.1.0-alpha.4.
+
+It is still an early version. It has followed one real cook with a CS5225, and setting the
+alarm from Home Assistant works. Not yet checked on one: accuracy at cooking temperatures, a
+session of several hours, the stop alarm button, the display unit, battery levels and a lost
+probe signal. See
+[HARDWARE_VALIDATION.md](https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/blob/main/docs/HARDWARE_VALIDATION.md).
+
 ## [0.1.0-alpha.4] - 2026-12-23
 
 Still experimental; see
@@ -81,6 +92,7 @@ readings. Much is still untested; see
   not been checked on a CS5225.
 - Setting the alarm on the base has not been tested on a CS5225 either.
 
+[0.1.1]: https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/releases/tag/v0.1.1
 [0.1.0-alpha.4]: https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/releases/tag/v0.1.0-alpha.4
 [0.1.0-alpha.3]: https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/releases/tag/v0.1.0-alpha.3
 [0.1.0-alpha.2]: https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/releases/tag/v0.1.0-alpha.2

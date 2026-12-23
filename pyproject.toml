@@ -1,6 +1,6 @@
 [project]
 name = "ha-sobczyk-cs5225"
-version = "0.1.0a4"
+version = "0.1.1"
 description = "Home Assistant integration for the Sobczyk CS5225 Bluetooth meat thermometer"
 requires-python = ">=3.14.2"
 license = "MIT"

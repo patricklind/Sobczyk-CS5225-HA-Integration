@@ -7,7 +7,7 @@ Do not open a public issue. Only the newest version gets fixes.
 
 ## Security review
 
-Review of version 0.1.0-alpha.4, 2026-12-23. It covers the source code and automated
+Review of version 0.1.1, 2026-12-23. It covers the source code and automated
 tests; nobody has tried to attack a real device. No critical issues are known.
 
 | Area | Assessment |

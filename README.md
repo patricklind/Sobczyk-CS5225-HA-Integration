@@ -6,7 +6,7 @@
 thermometer directly over Bluetooth. No phone app, cloud or account.
 
 > [!WARNING]
-> **Experimental (0.1.0-alpha.4).** It has followed one real cook with a physical CS5225. Its
+> **Early version, still experimental.** It has followed one real cook with a physical CS5225. Its
 > accuracy at cooking temperatures and long sessions are untested. See
 > [what is verified](docs/HARDWARE_VALIDATION.md). Keep another thermometer at hand when
 > food safety depends on it.
@@ -79,9 +79,7 @@ Bluetooth proxy that allows connections.
 
 1. Open **HACS**, then three-dot menu → **Custom repositories**.
 2. Add `https://github.com/patricklind/Sobczyk-CS5225-HA-Integration` with the type **Integration**.
-3. Install **Sobczyk CS5225**. While all releases are pre-releases, HACS shows a commit
-   instead of a version number, until you
-   [turn on pre-releases](docs/INSTALLATION.md#versions-in-hacs).
+3. Install **Sobczyk CS5225**.
 4. Restart Home Assistant.
 
 ### 2. Add the thermometer
