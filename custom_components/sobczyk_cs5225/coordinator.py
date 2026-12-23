@@ -75,6 +75,7 @@ class ThermometerCoordinator(DataUpdateCoordinator[ThermometerData]):
             seconds=entry.options.get(CONF_STALE_AFTER, DEFAULT_STALE_AFTER)
         )
         self._freshness = (False, False)
+        self._first_report = True
         self._command_lock = asyncio.Lock()
         self.connection = ThermometerConnection(
             hass,
@@ -207,6 +208,11 @@ class ThermometerCoordinator(DataUpdateCoordinator[ThermometerData]):
         data = replace(self.data, last_communication=now)
         for frame in frames:
             if isinstance(frame, ProbeFrame) and frame.probe == TYPE_PROBE_1:
+                first, self._first_report = self._first_report, False
+                if first and frame.temperature == 0:
+                    # The base can send 0 °C before it has a reading from the probe.
+                    # If it really is 0 °C, the next report says so again.
+                    continue
                 data = replace(data, probe=frame, probe_updated=now)
             elif isinstance(frame, BaseFrame):
                 data = replace(data, base=frame, base_updated=now)
@@ -214,7 +220,13 @@ class ThermometerCoordinator(DataUpdateCoordinator[ThermometerData]):
 
     @callback
     def _handle_connection_change(self, connected: bool) -> None:
-        self._publish(replace(self.data, connected=connected))
+        data = replace(self.data, connected=connected)
+        if not connected:
+            # The base may have been restarted with other settings, so wait for its
+            # next reports instead of showing the old ones after a reconnection.
+            self._first_report = True
+            data = replace(data, probe_updated=None, base_updated=None)
+        self._publish(data)
 
     @callback
     def _publish(self, data: ThermometerData) -> None:

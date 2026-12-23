@@ -9,6 +9,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_ADDRESS
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.util import dt as dt_util
 import pytest
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
@@ -221,3 +222,45 @@ async def test_diagnostics_do_not_identify_the_device(
     assert loaded.title.lower() not in text
     assert result["recent_notifications"][1]["data"] == PROBE_FRAME.hex()
     assert result["connection"]["invalid_notifications"] == 1
+
+
+async def test_false_zero_after_connecting_is_dropped(
+    hass: HomeAssistant, loaded: MockConfigEntry, thermometer: FakeThermometer
+) -> None:
+    runtime = loaded.runtime_data
+    coordinator = runtime.thermometer
+    assert runtime.cooking is not None
+    runtime.cooking.async_apply(lambda tracker: tracker.start(dt_util.utcnow()))
+    thermometer.send(synthetic_probe(21))
+
+    thermometer.on_subscribe = [BASE_FRAME, synthetic_probe(0, alarm=77)]
+    thermometer.drop()
+    await wait_for(lambda: not coordinator.connection.connected)
+    advertise(hass)
+    await wait_for(lambda: coordinator.connection.connected)
+
+    # The old report is not shown as current either.
+    assert coordinator.base_fresh
+    assert not coordinator.probe_fresh
+    thermometer.send(synthetic_probe(22))
+    assert coordinator.probe_fresh
+    assert coordinator.data.temperature == 22
+    assert runtime.cooking.data.minimum == 21
+
+
+async def test_real_zero_is_shown(
+    hass: HomeAssistant, entry: MockConfigEntry, thermometer: FakeThermometer
+) -> None:
+    thermometer.on_subscribe = [BASE_FRAME, synthetic_probe(0)]
+    advertise(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    coordinator = entry.runtime_data.thermometer
+    await wait_for(lambda: coordinator.connection.connected)
+    assert not coordinator.probe_fresh
+    thermometer.send(synthetic_probe(0))
+    assert coordinator.probe_fresh
+    assert coordinator.data.temperature == 0
+    # Falling to 0 °C while connected is a reading like any other.
+    thermometer.send(synthetic_probe(1))
+    thermometer.send(synthetic_probe(0))
+    assert coordinator.data.temperature == 0

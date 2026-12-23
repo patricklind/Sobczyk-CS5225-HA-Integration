@@ -61,10 +61,10 @@ A notification holds one or more frames of 10 bytes:
 
 | Byte | Content | Evidence |
 |---|---|---|
-| 4 | Temperature in °C, plus 50 | CS5225 at 28–31 °C |
+| 4 | Temperature in °C, plus 50 | CS5225 (matches the display at 28 °C; reported 0–79 °C) |
 | 5 | Battery, raw | CS5225 (present), meaning from App |
 | 6 | Food type chosen in the app | CS5225 (values 7 and 0), meaning from App |
-| 7 | Alarm temperature in °C, plus 50 | CS5225 at 77, 78 and 52 °C |
+| 7 | Alarm temperature in °C, plus 50 | CS5225 at 77 °C, and follows the command from 63 to 79 °C |
 | 8, bit 0 | Battery low | App |
 | 8, bit 1 | Alarm temperature reached | App |
 | 8, bit 2 | Data received from the probe | CS5225 (always set), meaning from App |
@@ -74,6 +74,10 @@ A notification holds one or more frames of 10 bytes:
 The offset of 50 leaves room for temperatures down to −50 °C. No temperature below zero
 has been captured from any device. The resolution is 1 °C, and the value is always in
 Celsius, whatever the display shows.
+
+The first probe report after connecting can be a false 0 °C. A CS5225 did this twice, and sent
+21 and 24 °C within about a second; open-meat-probe describes the same. The integration drops a
+first report of 0 °C and uses the next one, which also covers meat that really is at 0 °C.
 
 The food type probably follows the choice of meat on the base. The CS5225 sent 7 with an
 alarm of 77 °C and 0 with 52 °C, and the manual lists seven kinds of meat and a program.
@@ -90,7 +94,7 @@ Which number is which is unknown, so it is only in the diagnostics.
 | 7, bit 2 | Probe pairing | App |
 | 7, bit 3 | Timer running | Same family |
 | 7, bits 4–5 | "Probe mode" | App |
-| 7, bit 6 | Alarm is sounding | Same family |
+| 7, bit 6 | Alarm is sounding | CS5225 (set when the meat reached the alarm), meaning from Same family |
 | 8 | Number of probes | CS5225 (1) |
 
 ### Version, type `FF`
@@ -138,7 +142,8 @@ its next probe report has the new alarm temperature.
 
 Evidence: [open-meat-probe](https://github.com/Coffee0297/open-meat-probe/blob/main/docs/PROTOCOL.md)
 reports it as confirmed on a thermometer with the same version bytes as the CS5225. A CS5225
-changed its alarm from 77 to 78 °C after this command and reported the new value.
+changed its alarm after this command more than ten times and reported each new value. After it
+had been disconnected, it reported 77 °C again.
 
 Type `0F` changes settings of the base. This project uses it for the sound, the unit
 and to stop an alarm:

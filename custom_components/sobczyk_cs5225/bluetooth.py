@@ -65,10 +65,17 @@ class ConnectionStatistics:
     valid_notifications: int = 0
     invalid_notifications: int = 0
     unknown_frame_types: set[int] = field(default_factory=set)
+    last_connected: datetime | None = None
     last_error: str | None = None
+    last_error_time: datetime | None = None
     recent_notifications: deque[tuple[datetime, bytes]] = field(
         default_factory=lambda: deque(maxlen=NOTIFICATION_LOG_SIZE)
     )
+
+    def record_error(self, err: Exception) -> None:
+        """Remember why the latest attempt or session ended."""
+        self.last_error = type(err).__name__
+        self.last_error_time = dt_util.utcnow()
 
 
 @asynccontextmanager
@@ -298,14 +305,15 @@ class ThermometerConnection:
             ) as client:
                 self._client = client
                 statistics.sessions += 1
+                statistics.last_connected = dt_util.utcnow()
                 self._set_connected(True)
                 await self._wait_until_over()
         except (BleakError, TimeoutError, EOFError, SobczykError) as err:
-            statistics.last_error = type(err).__name__
+            statistics.record_error(err)
             _LOGGER.debug("%s: connection ended: %r", self._name, err)
         except Exception as err:
             # An unforeseen error must not end reconnection for good.
-            statistics.last_error = type(err).__name__
+            statistics.record_error(err)
             _LOGGER.exception("%s: unexpected connection error", self._name)
         finally:
             self._client = None

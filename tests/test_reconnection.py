@@ -9,6 +9,10 @@ from homeassistant.core import HomeAssistant
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from custom_components.sobczyk_cs5225.diagnostics import (
+    async_get_config_entry_diagnostics,
+)
+
 from .common import ADDRESS, FakeThermometer, advertise, service_info, wait_for
 
 
@@ -55,11 +59,19 @@ async def test_recovers_from_errors(
     assert await hass.config_entries.async_setup(entry.entry_id)
     connection = entry.runtime_data.thermometer.connection
     await wait_for(lambda: connection.statistics.consecutive_failures == 1)
-    assert connection.statistics.last_error == type(error).__name__
+    statistics = connection.statistics
+    assert statistics.last_error == type(error).__name__
+    assert statistics.last_error_time is not None
+    assert statistics.last_connected is None
 
     thermometer.error = None
     advertise(hass)
     await wait_for(lambda: connection.connected)
+    # The diagnostics show that the error is older than the connection.
+    diagnostics = await async_get_config_entry_diagnostics(hass, entry)
+    details = diagnostics["connection"]
+    assert details["last_error"] == type(error).__name__
+    assert details["last_error_time"] < details["last_connected"]
 
 
 async def test_waits_between_failures(

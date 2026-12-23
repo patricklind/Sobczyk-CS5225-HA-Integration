@@ -3,6 +3,25 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
 follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.0-alpha.4] - 2026-12-23
+
+Still experimental; see
+[HARDWARE_VALIDATION.md](https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/blob/main/docs/HARDWARE_VALIDATION.md).
+
+### Fixed
+
+- A false 0 °C right after connecting no longer reaches the history or the minimum of a
+  cooking session. Meat that really is at 0 °C still shows, one report later.
+- After a reconnection, the alarm temperature and other values from before it no longer show
+  until the base has reported again.
+
+### Changed
+
+- Diagnostics show when the last error happened and when the base last connected, so an
+  error that has been recovered from no longer looks current.
+- The validation report covers a first real cook: the cooking presets and the target set the
+  alarm on the base, and the base reported a sounding alarm at 79 °C.
+
 ## [0.1.0-alpha.3] - 2026-12-23
 
 Still experimental; see
@@ -62,6 +81,7 @@ readings. Much is still untested; see
   not been checked on a CS5225.
 - Setting the alarm on the base has not been tested on a CS5225 either.
 
+[0.1.0-alpha.4]: https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/releases/tag/v0.1.0-alpha.4
 [0.1.0-alpha.3]: https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/releases/tag/v0.1.0-alpha.3
 [0.1.0-alpha.2]: https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/releases/tag/v0.1.0-alpha.2
 [0.1.0-alpha.1]: https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/releases/tag/v0.1.0-alpha.1

@@ -6,8 +6,8 @@
 thermometer directly over Bluetooth. No phone app, cloud or account.
 
 > [!WARNING]
-> **Experimental (0.1.0-alpha.3).** It has been set up once with a physical CS5225 and shows
-> its readings. Long sessions, most temperatures and the alarm states are untested. See
+> **Experimental (0.1.0-alpha.4).** It has followed one real cook with a physical CS5225. Its
+> accuracy at cooking temperatures and long sessions are untested. See
 > [what is verified](docs/HARDWARE_VALIDATION.md). Keep another thermometer at hand when
 > food safety depends on it.
 
@@ -106,6 +106,8 @@ Bluetooth proxy that allows connections.
   Home Assistant shows an error if the base does not confirm a change.
 - The thermometer has no ambient sensor and reports no battery percentage, charging state
   or usable firmware version, so there are no entities for them.
+- The base has gone back to an alarm of 77 °C after losing the connection. Home Assistant does not
+  send your target again by itself: press "Use target as alarm on base", or set it again.
 - Battery levels and most alarm and signal states come from documentation of the same
   hardware under other names. They have not been checked on a CS5225.
 - Only the first probe is shown.

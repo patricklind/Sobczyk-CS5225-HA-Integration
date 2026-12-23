@@ -1,6 +1,7 @@
 """Diagnostics for the Sobczyk CS5225 integration."""
 
 from dataclasses import asdict
+from datetime import datetime
 from typing import Any
 
 from homeassistant.const import CONF_ADDRESS
@@ -18,6 +19,10 @@ def _redact_address(data: bytes, address: str) -> str:
         for value in (needle, bytes.fromhex(needle)[::-1].hex()):
             text = text.replace(value, REDACTED)
     return text
+
+
+def _isoformat(time: datetime | None) -> str | None:
+    return time.isoformat() if time else None
 
 
 async def async_get_config_entry_diagnostics(
@@ -40,7 +45,10 @@ async def async_get_config_entry_diagnostics(
             "valid_notifications": statistics.valid_notifications,
             "invalid_notifications": statistics.invalid_notifications,
             "unknown_frame_types": sorted(statistics.unknown_frame_types),
+            # An error from before the latest connection has been recovered from.
+            "last_connected": _isoformat(statistics.last_connected),
             "last_error": statistics.last_error,
+            "last_error_time": _isoformat(statistics.last_error_time),
         },
         "data": asdict(thermometer.data),
         "recent_notifications": [
