@@ -15,6 +15,10 @@ RATE_WINDOW: Final = timedelta(minutes=10)
 # The thermometer reports whole degrees, so short spans say little.
 RATE_MIN_SPAN: Final = timedelta(minutes=3)
 RATE_MIN_SAMPLES: Final = 4
+# One sample per second is plenty, however fast reports arrive.
+SAMPLE_INTERVAL: Final = timedelta(seconds=1)
+# Without new measurements for this long, the rate says nothing about now.
+RATE_MAX_AGE: Final = timedelta(minutes=1)
 ESTIMATE_MIN_RATE: Final = 0.05
 ESTIMATE_MAX: Final = timedelta(hours=24)
 
@@ -132,7 +136,8 @@ class CookingTracker:
             self.minimum = temperature
         if self.maximum is None or temperature > self.maximum:
             self.maximum = temperature
-        self._samples.append((now, temperature))
+        if not self._samples or now - self._samples[-1][0] >= SAMPLE_INTERVAL:
+            self._samples.append((now, temperature))
         while now - self._samples[0][0] > RATE_WINDOW:
             self._samples.popleft()
         if self.target is not None and temperature >= self.target:
@@ -145,10 +150,14 @@ class CookingTracker:
         return max((self.ended_at or now) - self.started_at, timedelta())
 
     def rate(self, now: datetime) -> float | None:
-        """Return the change in °C per minute; negative means cooling."""
+        """Return the change in °C per minute; negative means cooling.
+
+        It is unknown while no new measurements arrive.
+        """
         samples = [item for item in self._samples if now - item[0] <= RATE_WINDOW]
         if (
             len(samples) < RATE_MIN_SAMPLES
+            or now - samples[-1][0] > RATE_MAX_AGE
             or samples[-1][0] - samples[0][0] < RATE_MIN_SPAN
         ):
             return None

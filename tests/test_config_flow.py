@@ -167,3 +167,43 @@ async def test_options_reload_the_entry(
     assert loaded.options["stale_after"] == 60
     assert loaded.runtime_data.cooking is None
     await wait_for(lambda: loaded.runtime_data.thermometer.connection.connected)
+
+
+async def test_disconnection_while_checking_is_a_failed_connection(
+    hass: HomeAssistant,
+    thermometer: FakeThermometer,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(config_flow, "VALIDATION_TIMEOUT", 60)
+    thermometer.on_subscribe = []
+    advertise(hass)
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    check = hass.async_create_task(
+        hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_ADDRESS: ADDRESS}
+        )
+    )
+    await wait_for(
+        lambda: bool(thermometer.clients) and thermometer.client.start_notify.called
+    )
+    thermometer.drop()
+    result = await check
+    assert result["errors"] == {"base": "cannot_connect"}
+
+
+async def test_the_log_does_not_show_the_address(
+    hass: HomeAssistant, thermometer: FakeThermometer, caplog: pytest.LogCaptureFixture
+) -> None:
+    thermometer.error = BleakError(f"{ADDRESS}: failed to connect")
+    advertise(hass)
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_ADDRESS: ADDRESS}
+    )
+    (record,) = (item for item in caplog.records if item.levelname == "WARNING")
+    assert "(address): failed to connect" in record.getMessage()
+    assert ADDRESS not in record.getMessage()

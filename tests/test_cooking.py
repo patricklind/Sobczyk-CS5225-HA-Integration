@@ -103,3 +103,21 @@ def test_round_trip() -> None:
 )
 def test_invalid_stored_state_is_ignored(stored: Any) -> None:
     assert CookingTracker.from_dict(stored).as_dict() == CookingTracker().as_dict()
+
+
+def test_estimates_end_when_measurements_stop() -> None:
+    tracker = _heated(1, 10)
+    last = START + timedelta(minutes=10)
+    assert tracker.remaining(last + timedelta(seconds=60)) is not None
+    late = last + timedelta(seconds=61)
+    assert tracker.rate(late) is None
+    assert tracker.remaining(late) is None
+
+
+def test_fast_reports_do_not_pile_up() -> None:
+    tracker = CookingTracker(target=60)
+    tracker.start(START)
+    for step in range(1000):
+        tracker.add_sample(START + timedelta(milliseconds=20 * step), 20 + step % 7)
+    assert len(tracker._samples) == 20
+    assert tracker.maximum == 26

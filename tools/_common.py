@@ -17,12 +17,20 @@ from datetime import UTC, datetime
 import hashlib
 import json
 from pathlib import Path
+import secrets
 import sys
 from types import TracebackType
 from typing import Any, Self, TextIO
 
 DEFAULT_NAME = "JOYBIBIQ"
 CSV_FIELDS = ("time", "kind", "source", "data", "quantity", "value", "device", "rssi")
+
+# Texas Instruments over-the-air download, present on JOYBIBIQ hardware. Nothing in the
+# tools reads from it or subscribes to it.
+FIRMWARE_UPDATE_PREFIX = "f000ffc"
+
+# New for each run: without it, an address can be found by trying them all.
+_SALT = secrets.token_bytes(16)
 
 type Record = dict[str, Any]
 
@@ -55,8 +63,21 @@ def now() -> str:
 
 
 def anonymize(address: str) -> str:
-    """Return a stable label that does not reveal a Bluetooth address."""
-    return "device-" + hashlib.sha256(address.upper().encode()).hexdigest()[:8]
+    """Return a label that does not reveal a Bluetooth address.
+
+    A device keeps its label for as long as the tool runs.
+    """
+    return "device-" + hashlib.sha256(_SALT + address.upper().encode()).hexdigest()[:8]
+
+
+def is_firmware_update(service_uuid: str) -> bool:
+    """Return whether a service updates the firmware and must be left alone."""
+    return service_uuid.lower().startswith(FIRMWARE_UPDATE_PREFIX)
+
+
+def printable(text: str) -> str:
+    """Replace control characters, which could change what a terminal shows."""
+    return "".join(char if char.isprintable() else "\ufffd" for char in text)
 
 
 def device_label(address: str, show_address: bool) -> str:
@@ -76,9 +97,12 @@ class RecordWriter:
     def __enter__(self) -> Self:
         """Open the file."""
         if self._path is not None:
-            if self._path.exists():
-                raise ToolError(f"{self._path} already exists; choose another name")
-            self._file = self._path.open("w", encoding="utf-8", newline="")
+            try:
+                self._file = self._path.open("x", encoding="utf-8", newline="")
+            except FileExistsError as err:
+                raise ToolError(
+                    f"{self._path} already exists; choose another name"
+                ) from err
             if self._path.suffix.lower() == ".csv":
                 self._csv = csv.DictWriter(
                     self._file, CSV_FIELDS, extrasaction="ignore"
@@ -244,7 +268,7 @@ def run_async(coroutine: Any) -> int:
 
 def print_table(rows: Iterable[tuple[Any, ...]], header: tuple[str, ...]) -> None:
     """Print rows in aligned columns."""
-    table = [header, *(tuple(str(cell) for cell in row) for row in rows)]
+    table = [header, *(tuple(printable(str(cell)) for cell in row) for row in rows)]
     widths = [max(len(row[index]) for row in table) for index in range(len(header))]
     for row in table:
         print(

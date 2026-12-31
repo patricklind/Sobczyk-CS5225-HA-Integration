@@ -82,7 +82,7 @@ class BaseFrame:
 
     @property
     def alarm_sounding(self) -> bool:
-        """Return whether the base is beeping."""
+        """Return whether the base reports an alarm, with or without sound."""
         return bool(self.status & 0x40)
 
 

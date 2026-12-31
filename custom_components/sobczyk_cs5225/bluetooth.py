@@ -93,12 +93,19 @@ async def _notification_session(
     if device is None:
         raise BleakError("No connectable Bluetooth adapter can reach the thermometer")
 
+    established = False
+
+    def _handle_disconnect(_: BleakClientWithServiceCache) -> None:
+        # An attempt that fails before the next one succeeds also ends up here.
+        if established:
+            on_disconnect()
+
     async with asyncio.timeout(connect_timeout):
         client = await establish_connection(
             BleakClientWithServiceCache,
             device,
             name,
-            disconnected_callback=lambda _client: on_disconnect(),
+            disconnected_callback=_handle_disconnect,
             max_attempts=CONNECT_ATTEMPTS,
             ble_device_callback=lambda: (
                 bluetooth.async_ble_device_from_address(hass, address, connectable=True)
@@ -106,6 +113,7 @@ async def _notification_session(
             ),
         )
 
+    established = True
     active = True
 
     def _handle_notification(_: BleakGATTCharacteristic, data: bytearray) -> None:
@@ -113,6 +121,8 @@ async def _notification_session(
             on_notification(bytes(data))
 
     try:
+        if not client.is_connected:
+            raise BleakError("Disconnected while connecting")
         characteristic = client.services.get_characteristic(NOTIFY_CHARACTERISTIC_UUID)
         if characteristic is None or not {
             "notify",
@@ -143,18 +153,20 @@ async def async_validate_device(
     Raises UnsupportedDeviceError or NoDataError if it does not, and BleakError
     or TimeoutError if the connection fails.
     """
-    received = asyncio.Event()
+    done = asyncio.Event()
+    received = False
     malformed = False
 
     def _on_notification(data: bytes) -> None:
-        nonlocal malformed
+        nonlocal received, malformed
         try:
             frames = decode_notification(data)
         except FrameError:
             malformed = True
             return
         if any(isinstance(frame, ProbeFrame | BaseFrame) for frame in frames):
-            received.set()
+            received = True
+            done.set()
 
     async with _notification_session(
         hass,
@@ -162,15 +174,17 @@ async def async_validate_device(
         name,
         connect_timeout=connect_timeout,
         on_notification=_on_notification,
-        on_disconnect=lambda: None,
+        on_disconnect=done.set,
     ):
         try:
             async with asyncio.timeout(data_timeout):
-                await received.wait()
+                await done.wait()
         except TimeoutError as err:
             if malformed:
                 raise UnsupportedDeviceError("Unknown data format") from err
             raise NoDataError("No data received") from err
+        if not received:
+            raise BleakError("Disconnected before any data was received")
 
 
 class ThermometerConnection:
@@ -199,6 +213,8 @@ class ThermometerConnection:
         self.statistics = ConnectionStatistics()
         self.connected = False
         self._client: BleakClientWithServiceCache | None = None
+        # Ends the current attempt or session when the connection is released.
+        self._release: asyncio.Timeout | None = None
 
         self._enabled = asyncio.Event()
         if enabled:
@@ -225,7 +241,9 @@ class ThermometerConnection:
             self.retry_now()
         else:
             self._enabled.clear()
-            self._session_over.set()
+            if self._release is not None:
+                self._release.reschedule(self._hass.loop.time())
+                self._release = None
 
     @callback
     def retry_now(self) -> None:
@@ -294,28 +312,40 @@ class ThermometerConnection:
         valid_before = statistics.valid_notifications
         self._session_over.clear()
         self._data_received.clear()
+        self._release = release = asyncio.timeout(None)
         try:
-            async with _notification_session(
-                self._hass,
-                self._address,
-                self._name,
-                connect_timeout=self._connect_timeout,
-                on_notification=self._handle_notification,
-                on_disconnect=self._session_over.set,
-            ) as client:
+            async with (
+                release,
+                _notification_session(
+                    self._hass,
+                    self._address,
+                    self._name,
+                    connect_timeout=self._connect_timeout,
+                    on_notification=self._handle_notification,
+                    on_disconnect=self._session_over.set,
+                ) as client,
+            ):
                 self._client = client
                 statistics.sessions += 1
                 statistics.last_connected = dt_util.utcnow()
                 self._set_connected(True)
-                await self._wait_until_over()
+                try:
+                    await self._wait_until_over()
+                finally:
+                    # From here on, only the disconnection is left to do.
+                    self._release = None
         except (BleakError, TimeoutError, EOFError, SobczykError) as err:
-            statistics.record_error(err)
-            _LOGGER.debug("%s: connection ended: %r", self._name, err)
+            if release.expired():
+                _LOGGER.debug("%s: connection released", self._name)
+            else:
+                statistics.record_error(err)
+                _LOGGER.debug("%s: connection ended: %r", self._name, err)
         except Exception as err:
             # An unforeseen error must not end reconnection for good.
             statistics.record_error(err)
             _LOGGER.exception("%s: unexpected connection error", self._name)
         finally:
+            self._release = None
             self._client = None
             self._set_connected(False)
         return statistics.valid_notifications > valid_before

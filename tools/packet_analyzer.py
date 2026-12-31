@@ -9,7 +9,14 @@ from operator import xor
 from pathlib import Path
 import sys
 
-from _common import Packet, ToolError, describe_frame, load_capture, print_table
+from _common import (
+    Packet,
+    ToolError,
+    describe_frame,
+    load_capture,
+    print_table,
+    printable,
+)
 
 type Checksum = Callable[[bytes], int]
 
@@ -81,7 +88,9 @@ def analyze(packets: list[Packet]) -> None:
         groups[packet.source, len(packet.data)].append(packet)
     for (source, length), group in sorted(groups.items()):
         seconds = (group[-1].time - group[0].time).total_seconds()
-        print(f"\n{source}: {len(group)} packets of {length} bytes in {seconds:.0f} s")
+        print(
+            f"\n{printable(source)}: {len(group)} packets of {length} bytes in {seconds:.0f} s"
+        )
         data = [packet.data for packet in group]
         rows = []
         for offset in range(length):

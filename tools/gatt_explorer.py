@@ -9,10 +9,16 @@ from pathlib import Path
 import sys
 from typing import Any
 
-from _common import ToolError, add_device_arguments, find_device, run_async
+from _common import (
+    ToolError,
+    add_device_arguments,
+    find_device,
+    is_firmware_update,
+    run_async,
+)
 
-# Texas Instruments over-the-air download, reported on JOYBIBIQ hardware.
-FIRMWARE_UPDATE_PREFIX = "f000ffc"
+# System ID, often made from the Bluetooth address, and serial number.
+IDENTIFYING_PREFIXES = ("00002a23-", "00002a25-")
 
 
 async def explore(args: Namespace) -> None:
@@ -26,7 +32,7 @@ async def explore(args: Namespace) -> None:
     services: list[dict[str, Any]] = []
     async with BleakClient(device) as client:
         for service in client.services:
-            firmware_update = service.uuid.lower().startswith(FIRMWARE_UPDATE_PREFIX)
+            firmware_update = is_firmware_update(service.uuid)
             suffix = "  (firmware update, left alone)" if firmware_update else ""
             print(f"\nService {service.uuid}  {service.description}{suffix}")
             characteristics = []
@@ -38,7 +44,10 @@ async def explore(args: Namespace) -> None:
                     "descriptors": [found.uuid for found in item.descriptors],
                 }
                 print(f"  {item.uuid}  {', '.join(entry['properties'])}")
-                if args.read and "read" in item.properties and not firmware_update:
+                identifying = item.uuid.lower().startswith(IDENTIFYING_PREFIXES)
+                if args.read and identifying:
+                    print("    not read, because it can identify the device")
+                elif args.read and "read" in item.properties and not firmware_update:
                     try:
                         value = bytes(await client.read_gatt_char(item))
                     except BleakError as err:

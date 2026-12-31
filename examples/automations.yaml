@@ -8,6 +8,8 @@
 # The messages appear inside Home Assistant. To get them on a phone, replace
 # persistent_notification.create with notify.mobile_app_<your phone>.
 
+# Turn on "Cooking session" when you start cooking: without a session, the target is
+# never reached.
 - alias: "Thermometer: target temperature reached"
   triggers:
     - trigger: state
@@ -42,6 +44,14 @@
         - sensor.sobczyk_cs5225_5301_base_battery
       to: low
       for: "00:02:00"
+  conditions:
+    # A low battery is reported again after each reconnection. Tell that once a day.
+    - condition: template
+      value_template: >-
+        {{ trigger.from_state is not none
+           and trigger.from_state.state not in ('unavailable', 'unknown')
+           or not this.attributes.last_triggered
+           or now() - this.attributes.last_triggered > timedelta(days=1) }}
   actions:
     - action: persistent_notification.create
       data:
@@ -69,7 +79,7 @@
   triggers:
     - trigger: state
       entity_id: binary_sensor.sobczyk_cs5225_5301_probe_signal
-      from: "on"
+      # Not only from "on": it is unavailable for a moment after a reconnection.
       to: "off"
       for: "00:01:00"
   conditions:
@@ -104,6 +114,13 @@
       entity_id: switch.sobczyk_cs5225_5301_cooking_helper_cooking_session
       from: "on"
       to: "off"
+      # Gives the other values time to follow.
+      for: "00:00:02"
+  conditions:
+    # Resetting a session also ends it, but leaves nothing to tell.
+    - condition: template
+      value_template: >-
+        {{ has_value('sensor.sobczyk_cs5225_5301_cooking_helper_cooking_duration') }}
   actions:
     - action: persistent_notification.create
       data:

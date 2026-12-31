@@ -1,6 +1,8 @@
 blueprint:
   name: "Sobczyk CS5225: target temperature reached"
-  description: Do something when the meat reaches the target of the cooking helper.
+  description: >-
+    Do something when the meat reaches the target of the cooking helper. Turn on
+    "Cooking session" when you start cooking: without a session, nothing happens.
   domain: automation
   source_url: https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/blob/main/blueprints/automation/sobczyk_cs5225/target_reached.yaml
   input:

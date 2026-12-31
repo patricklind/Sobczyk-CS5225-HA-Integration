@@ -81,7 +81,9 @@ Only needed to study something that the notifications do not show.
 
 The log holds the traffic of **every** Bluetooth device the phone used, and the bug report
 holds much more about the phone. Never share either. Share only the output of
-`hci_analyzer.py`, limited with `--source 0a17`.
+`hci_analyzer.py`, limited to the thermometer: `--source 0a16` for what the app sends and
+`--source 0a17` for the readings. If the log starts after the phone connected, the sources are
+called `handle:0x…` instead. Find the one whose data starts with `cc aa` or `cc dd`.
 
 ### Wireshark
 

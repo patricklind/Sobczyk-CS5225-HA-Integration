@@ -111,7 +111,7 @@ async function run(device) {
       });
       await subscribe(device);
       if (device.gatt.connected) await lost;
-      add({ kind: "event", source: "disconnected" }, "Forbindelsen blev afbrudt");
+      add({ kind: "event", source: "disconnected" }, "The connection was lost");
     } catch (error) {
       add({ kind: "error", source: "connect", message: `${error.name}: ${error.message}` }, `Error: ${error.name}: ${error.message}`);
       if (device.gatt.connected) device.gatt.disconnect();

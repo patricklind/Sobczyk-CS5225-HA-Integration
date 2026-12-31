@@ -1,12 +1,12 @@
 # Hardware validation
 
-Status for version 0.1.1: **experimental**. The data format, the alarm control and
+Status for version 0.1.2: **experimental**. The data format, the alarm control and
 one real cook in Home Assistant were confirmed on a physical CS5225. Accuracy at cooking
 temperatures, long sessions and several states have not been checked.
 
 ## Confirmed on a CS5225
 
-One device, 2026-12-22 and 2026-12-23. The changes made in 0.1.0-alpha.4 have only been tested
+One device, 2026-12-22 and 2026-12-23. The changes made since 0.1.0-alpha.4 have only been tested
 with simulated reports.
 
 | Check | Result |

@@ -94,6 +94,7 @@ class FakeThermometer:
         """Initialize a thermometer that connects and sends one report."""
         self.error: Exception | None = None
         self.has_characteristic = True
+        self.is_connected = True
         self.on_subscribe: list[bytes] = [BASE_FRAME, PROBE_FRAME]
         self.attempts: list[str] = []
         self.clients: list[MagicMock] = []
@@ -118,7 +119,7 @@ class FakeThermometer:
         self.attempts.append(address)
         if self.error is not None:
             raise self.error
-        client = MagicMock()
+        client = MagicMock(is_connected=self.is_connected)
         characteristics = {
             NOTIFY_CHARACTERISTIC_UUID: MagicMock(properties=["notify"]),
             COMMAND_CHARACTERISTIC_UUID: MagicMock(

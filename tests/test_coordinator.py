@@ -9,6 +9,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_ADDRESS
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 import pytest
 from pytest_homeassistant_custom_component.common import (
@@ -264,3 +265,24 @@ async def test_real_zero_is_shown(
     thermometer.send(synthetic_probe(1))
     thermometer.send(synthetic_probe(0))
     assert coordinator.data.temperature == 0
+
+
+async def test_entities_can_be_updated_on_request(
+    hass: HomeAssistant, loaded: MockConfigEntry, caplog: pytest.LogCaptureFixture
+) -> None:
+    assert await async_setup_component(hass, "homeassistant", {})
+    prefix = "sensor.sobczyk_cs5225_5301"
+    await hass.services.async_call(
+        "homeassistant",
+        "update_entity",
+        {
+            "entity_id": [
+                f"{prefix}_meat_temperature",
+                f"{prefix}_cooking_helper_cooking_duration",
+            ]
+        },
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    assert loaded.runtime_data.thermometer.last_update_success
+    assert not [item for item in caplog.records if item.levelname == "ERROR"]
