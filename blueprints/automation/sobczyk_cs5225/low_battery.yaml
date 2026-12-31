@@ -26,4 +26,13 @@ triggers:
     for:
       minutes: 2
 
+conditions:
+  # A low battery is reported again after each reconnection. Tell that once a day.
+  - condition: template
+    value_template: >-
+      {{ trigger.from_state is not none
+         and trigger.from_state.state not in ('unavailable', 'unknown')
+         or not this.attributes.last_triggered
+         or now() - this.attributes.last_triggered > timedelta(days=1) }}
+
 actions: !input actions

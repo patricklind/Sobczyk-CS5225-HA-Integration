@@ -5,6 +5,8 @@ from unittest.mock import patch
 from bleak.exc import BleakError
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.util import dt as dt_util
+from homeassistant.util.unit_conversion import TemperatureConverter
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -270,3 +272,23 @@ async def test_target_chosen_without_a_connection(
     )
     write.assert_awaited_once()
     assert _state(hass, ALARM) == "63"
+
+
+@pytest.mark.parametrize(("fahrenheit", "alarm"), [(160, 72), (165, 74), (140, 60)])
+async def test_target_in_fahrenheit_is_never_rounded_down(
+    hass: HomeAssistant,
+    loaded: MockConfigEntry,
+    thermometer: FakeThermometer,
+    fahrenheit: int,
+    alarm: int,
+) -> None:
+    thermometer.accept_alarms()
+    runtime = loaded.runtime_data
+    assert runtime.cooking is not None
+    celsius = TemperatureConverter.convert(fahrenheit, "°F", "°C")
+    await runtime.cooking.async_set_target(lambda tracker: tracker.set_target(celsius))
+    assert runtime.thermometer.data.probe.alarm_temperature == alarm
+    # The base and the target agree on when the meat is done.
+    runtime.cooking.async_apply(lambda tracker: tracker.start(dt_util.utcnow()))
+    thermometer.send(synthetic_probe(alarm, alarm=alarm))
+    assert runtime.cooking.data.target_reached

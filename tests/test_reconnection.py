@@ -1,7 +1,8 @@
 """Tests for recovery after lost connections."""
 
 import asyncio
-from unittest.mock import patch
+from typing import Any
+from unittest.mock import MagicMock, patch
 
 from bleak.exc import BleakError
 from homeassistant.config_entries import ConfigEntryState
@@ -9,6 +10,7 @@ from homeassistant.core import HomeAssistant
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from custom_components.sobczyk_cs5225 import bluetooth
 from custom_components.sobczyk_cs5225.diagnostics import (
     async_get_config_entry_diagnostics,
 )
@@ -166,3 +168,94 @@ async def test_disconnects_when_home_assistant_stops(
 ) -> None:
     await hass.async_stop(force=True)
     await wait_for(lambda: thermometer.client.disconnect.await_count == 1)
+
+
+async def test_disconnection_during_an_earlier_attempt_is_ignored(
+    hass: HomeAssistant, entry: MockConfigEntry, thermometer: FakeThermometer
+) -> None:
+    """One call can try twice, and reports the disconnection of the first attempt."""
+    establish = thermometer.establish_connection
+
+    async def _second_attempt(*args: Any, **kwargs: Any) -> MagicMock:
+        kwargs["disconnected_callback"](None)
+        return await establish(*args, **kwargs)
+
+    advertise(hass)
+    with patch.object(bluetooth, "establish_connection", _second_attempt):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        connection = entry.runtime_data.thermometer.connection
+        await wait_for(lambda: connection.statistics.sessions == 1)
+        await asyncio.sleep(0.05)
+    assert connection.connected
+    thermometer.drop()
+    await wait_for(lambda: not connection.connected)
+
+
+async def test_disconnected_before_subscribing(
+    hass: HomeAssistant, entry: MockConfigEntry, thermometer: FakeThermometer
+) -> None:
+    thermometer.is_connected = False
+    advertise(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    connection = entry.runtime_data.thermometer.connection
+    await wait_for(lambda: connection.statistics.consecutive_failures == 1)
+    assert connection.statistics.last_error == "BleakError"
+    assert connection.statistics.sessions == 0
+
+
+@pytest.mark.parametrize("turn_on_again", [False, True])
+async def test_release_during_an_attempt(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    thermometer: FakeThermometer,
+    turn_on_again: bool,
+) -> None:
+    started = asyncio.Event()
+    cancelled = asyncio.Event()
+
+    async def _slow(*args: Any, **kwargs: Any) -> None:
+        started.set()
+        try:
+            await asyncio.sleep(60)
+        finally:
+            cancelled.set()
+
+    advertise(hass)
+    with patch.object(bluetooth, "establish_connection", _slow):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        coordinator = entry.runtime_data.thermometer
+        await started.wait()
+        coordinator.set_connection_enabled(False)
+        if turn_on_again:
+            coordinator.set_connection_enabled(True)
+        await wait_for(cancelled.is_set)
+    assert not coordinator.connection.connected
+    assert coordinator.connection.statistics.last_error is None
+
+    advertise(hass)
+    if turn_on_again:
+        await wait_for(lambda: coordinator.connection.connected)
+        await asyncio.sleep(0.05)
+        assert coordinator.connection.connected
+    else:
+        await asyncio.sleep(0.05)
+        assert not thermometer.attempts
+
+
+async def test_returning_device_is_tried_without_waiting(
+    hass: HomeAssistant, entry: MockConfigEntry, thermometer: FakeThermometer
+) -> None:
+    thermometer.error = BleakError("failed")
+    advertise(hass)
+    with patch(
+        "custom_components.sobczyk_cs5225.bluetooth.retry_delay", return_value=60
+    ):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        connection = entry.runtime_data.thermometer.connection
+        await wait_for(lambda: connection.statistics.consecutive_failures == 1)
+        thermometer.error = None
+        connection._handle_unavailable(service_info())
+        await asyncio.sleep(0.05)
+        assert not connection.connected
+        advertise(hass)
+        await wait_for(lambda: connection.connected)

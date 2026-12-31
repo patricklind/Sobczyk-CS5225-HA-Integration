@@ -9,9 +9,11 @@ from pathlib import Path
 import re
 import struct
 from types import SimpleNamespace
+from unittest.mock import AsyncMock, MagicMock
 
 import _common
 import advertisement_capture
+import gatt_explorer
 import hci_analyzer
 import notification_capture
 import packet_analyzer
@@ -255,3 +257,59 @@ def test_tools_never_write_to_the_thermometer(path: Path) -> None:
     assert not re.search(
         r"write_gatt|write_descriptor|writeValue", path.read_text(encoding="utf-8")
     )
+
+
+def _gatt(service: str, uuid: str, properties: list[str]) -> SimpleNamespace:
+    item = SimpleNamespace(uuid=uuid, handle=1, properties=properties, descriptors=[])
+    return SimpleNamespace(uuid=service, description="", characteristics=[item])
+
+
+@pytest.fixture
+def client(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
+    """Return a device with a firmware update service, and stop after connecting."""
+    client = MagicMock(start_notify=AsyncMock(), read_gatt_char=AsyncMock())
+    client.read_gatt_char.return_value = b"ok"
+    client.__aenter__.return_value = client
+    client.services = [
+        _gatt("01020304-0506-1000-8000-00805f9b34fb", UUID, ["notify", "read"]),
+        _gatt(
+            "F000FFC0-0451-4000-B000-000000000000",
+            "f000ffc1-0451-4000-b000-000000000000",
+            ["notify", "read"],
+        ),
+        _gatt(
+            "0000180a-0000-1000-8000-00805f9b34fb",
+            "00002a23-0000-1000-8000-00805f9b34fb",
+            ["read"],
+        ),
+    ]
+    monkeypatch.setattr("bleak.BleakClient", lambda *args, **kwargs: client)
+    for tool in (notification_capture, gatt_explorer):
+        monkeypatch.setattr(tool, "find_device", AsyncMock())
+    monkeypatch.setattr(notification_capture, "_read_references", AsyncMock())
+    return client
+
+
+async def test_firmware_update_service_is_left_alone(client: MagicMock) -> None:
+    arguments = SimpleNamespace(
+        output=None, all=True, characteristic="", duration=0, read=True
+    )
+    await notification_capture.capture(arguments)
+    (call,) = client.start_notify.await_args_list
+    assert call.args[0].uuid == UUID
+
+    await gatt_explorer.explore(arguments)
+    (call,) = client.read_gatt_char.await_args_list
+    assert call.args[0].uuid == UUID
+
+
+def test_labels_and_names_from_other_devices(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    label = _common.anonymize(PEER)
+    assert label == _common.anonymize(PEER.lower())
+    monkeypatch.setattr(_common, "_SALT", b"another run")
+    assert label != _common.anonymize(PEER)
+
+    _common.print_table([("\x1b[2Jname",)], ("Name",))
+    assert "\x1b" not in capsys.readouterr().out

@@ -54,7 +54,7 @@ triggers:
   - trigger: state
     id: probe
     entity_id: !input probe_signal
-    from: "on"
+    # Not only from "on": it is unavailable for a moment after a reconnection.
     to: "off"
     for: !input delay
 

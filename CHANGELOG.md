@@ -3,6 +3,35 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
 follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.2] - 2026-12-31
+
+Fixes from a review of the whole repository. They were tested with a simulated thermometer
+only. The integration is still an early version; see
+[HARDWARE_VALIDATION.md](https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/blob/main/docs/HARDWARE_VALIDATION.md).
+
+### Fixed
+
+- A connection that succeeded on the second attempt was dropped at once.
+- With Home Assistant in Fahrenheit, some targets set the alarm on the base up to a degree
+  too low, so the base could sound before "Target reached" turned on.
+- Turning off "Bluetooth connection" now also stops an attempt that is under way. Turning it
+  off and on during one no longer drops the next connection.
+- The temperature change rate and the remaining time become unknown after a minute without
+  new measurements, instead of showing an old estimate.
+- Setup fails at once, with the right message, if the thermometer disconnects during it.
+- The log no longer shows the Bluetooth address when setup fails.
+- Updating an entity with `homeassistant.update_entity` no longer logs an error.
+- Blueprints and example automations: a lost probe signal is also noticed right after a
+  reconnection, a low battery is not repeated after each reconnection, and a reset session
+  sends no message. **Import the blueprints again, or copy the examples again, to get this.**
+
+### Changed
+
+- The capture tools leave the firmware update service alone also with `--all`, do not read
+  identifying values, use new device labels in each run, and hide control characters.
+- The documentation says that "Target reached" needs a cooking session, and what has only
+  been tried with one thermometer and an ESPHome proxy.
+
 ## [0.1.1] - 2026-12-23
 
 The first normal release, so HACS shows a version number and offers it by itself. The code is
@@ -92,6 +121,7 @@ readings. Much is still untested; see
   not been checked on a CS5225.
 - Setting the alarm on the base has not been tested on a CS5225 either.
 
+[0.1.2]: https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/releases/tag/v0.1.2
 [0.1.1]: https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/releases/tag/v0.1.1
 [0.1.0-alpha.4]: https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/releases/tag/v0.1.0-alpha.4
 [0.1.0-alpha.3]: https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/releases/tag/v0.1.0-alpha.3

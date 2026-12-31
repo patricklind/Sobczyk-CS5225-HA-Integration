@@ -1,6 +1,7 @@
 """Config flow for the Sobczyk CS5225 integration."""
 
 import logging
+import re
 from typing import Any
 
 from bleak.exc import BleakError
@@ -170,8 +171,12 @@ class SobczykConfigFlow(ConfigFlow, domain=DOMAIN):
         except NoDataError:
             return "no_data"
         except (BleakError, TimeoutError, EOFError) as err:
+            # The text of a Bluetooth error can contain the address.
+            reason = re.sub(re.escape(address), "(address)", str(err), flags=re.I)
             _LOGGER.warning(
-                "Could not connect to the thermometer: %s: %s", type(err).__name__, err
+                "Could not connect to the thermometer: %s: %s",
+                type(err).__name__,
+                reason,
             )
             return "cannot_connect"
         except Exception:

@@ -89,7 +89,7 @@ Which number is which is unknown, so it is only in the diagnostics.
 |---|---|---|
 | 4–5 | Timer in seconds; 300 when idle | CS5225 (300), meaning from Same family |
 | 6 | Battery, raw | CS5225 (present), meaning from App |
-| 7, bit 0 | Display shows Fahrenheit | App |
+| 7, bit 0 | Display shows Fahrenheit | Same family |
 | 7, bit 1 | Sound on | CS5225 (follows the command), meaning from App |
 | 7, bit 2 | Probe pairing | App |
 | 7, bit 3 | Timer running | Same family |

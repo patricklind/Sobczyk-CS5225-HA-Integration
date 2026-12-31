@@ -5,6 +5,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 import logging
+import math
 from typing import Final
 
 from bleak.exc import BleakError
@@ -89,6 +90,10 @@ class ThermometerCoordinator(DataUpdateCoordinator[ThermometerData]):
             on_connection_change=self._handle_connection_change,
             enabled=store.get(SECTION_CONNECTION) is not False,
         )
+
+    async def _async_update_data(self) -> ThermometerData:
+        """Return the latest data: the thermometer cannot be asked for more."""
+        return self.data
 
     @callback
     def async_start(self) -> None:
@@ -263,6 +268,10 @@ class CookingCoordinator(DataUpdateCoordinator[CookingTracker]):
         self._store = store
         self._last_sample: datetime | None = None
 
+    async def _async_update_data(self) -> CookingTracker:
+        """Return the current state, which follows the thermometer."""
+        return self.data
+
     @callback
     def async_start(self) -> None:
         """Follow the thermometer until the entry is unloaded."""
@@ -296,7 +305,9 @@ class CookingCoordinator(DataUpdateCoordinator[CookingTracker]):
         target = self.data.target
         if target is None or not self._thermometer.probe_fresh:
             return None
-        alarm = round(target)
+        # The thermometer reports whole degrees, so rounding up makes the base and the
+        # target agree on when it is done. A target set in °F has decimals in °C.
+        alarm = math.ceil(round(target, 2))
         return alarm if ALARM_MIN <= alarm <= ALARM_MAX else None
 
     @callback

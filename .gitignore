@@ -15,6 +15,11 @@ dist/
 
 # Bluetooth captures can identify a device; share them deliberately
 *.jsonl
+/*.csv
+/*.json
+!/hacs.json
+/*bugreport*.zip
+/report.zip
 cs5225-capture*.txt
 *.btsnoop
 btsnoop_hci*

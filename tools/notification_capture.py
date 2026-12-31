@@ -21,6 +21,7 @@ from _common import (
     add_device_arguments,
     describe_frame,
     find_device,
+    is_firmware_update,
     now,
     run_async,
 )
@@ -80,6 +81,7 @@ async def capture(args: Namespace) -> None:
             wanted = [
                 item
                 for service in client.services
+                if not is_firmware_update(service.uuid)
                 for item in service.characteristics
                 if {"notify", "indicate"} & set(item.properties)
                 and (args.all or item.uuid.lower() == args.characteristic.lower())
@@ -108,7 +110,9 @@ def main() -> int:
     add_device_arguments(parser)
     parser.add_argument("--characteristic", default=DATA_CHARACTERISTIC)
     parser.add_argument(
-        "--all", action="store_true", help="subscribe to every characteristic"
+        "--all",
+        action="store_true",
+        help="subscribe to every characteristic, except for firmware updates",
     )
     parser.add_argument("--duration", type=float, help="seconds (default: no limit)")
     parser.add_argument("--output", type=Path, help="new .jsonl or .csv file")

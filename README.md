@@ -15,7 +15,7 @@ thermometer directly over Bluetooth. No phone app, cloud or account.
 > **Reporting a problem:** open an [issue](https://github.com/patricklind/Sobczyk-CS5225-HA-Integration/issues)
 > with the integration and Home Assistant versions, your Bluetooth adapter or proxy, and
 > the file from **Settings → Devices & services → Sobczyk CS5225 → three-dot menu →
-> Download diagnostics**. The file contains no Bluetooth address. Debug logs can; remove
+> Download diagnostics**. The file contains no Bluetooth address. Logs can; remove
 > it before you post one.
 
 ## Overview
@@ -44,27 +44,31 @@ flowchart LR
 | Alarm sound on base (switch) | Whether the base may make sounds |
 | Stop alarm on base (button) | **Experimental.** Available while the alarm sounds |
 | Display unit on base (select) | **Experimental.** Celsius or Fahrenheit on its display |
-| Alarm sounding | Whether the base beeps |
+| Alarm sounding | Whether the base reports an alarm, also when its sound is off |
 | Probe battery, base battery | Low, medium, high or full |
 | Connected, probe signal | Whether the base and the probe can be heard |
 | Bluetooth connection (switch) | Turn it off to use the phone app |
+
+Diagnostic entities, such as the time of the last communication, are turned off at first. You
+find them on the page of the device.
 
 **Calculated by Home Assistant**, with names that start with "Cooking helper". You can turn
 them off in the options.
 
 | Entity | Shows |
 |---|---|
-| Target temperature, cooking preset | Your target, or one for poultry, minced meat, whole cuts, fish or leftovers. Also sets the alarm on the base. |
+| Target temperature, cooking preset | Your target, or one for poultry, ground meat, whole cuts, fish or leftovers. Also sets the alarm on a connected base. |
 | Use target as alarm on base (button) | Sends the target again, for example if you chose it without a connection |
-| Cooking session (switch) | Starts and ends a session |
+| Cooking session (switch), reset (button) | Starts, ends and clears a session |
+| Target reached | On when the meat reaches the target **during a cooking session** |
 | Duration, progress, session minimum and maximum | The current session |
 | Temperature change rate | Degrees per minute, negative while cooling |
 | Estimated remaining time | An estimate that assumes a steady rate |
 
 > [!NOTE]
 > When you choose a preset or a target, the integration sends it to the base as its alarm
-> temperature. The kind of meat shown on the base does not follow. If you change the alarm on
-> the base, your target in Home Assistant stays as it is.
+> temperature. Without a connection nothing is sent. The kind of meat shown on the base does
+> not follow. If you change the alarm on the base, your target in Home Assistant stays as it is.
 
 > [!CAUTION]
 > The estimate does not guarantee that food is safe. The presets are the USDA's safe
@@ -108,6 +112,8 @@ Bluetooth proxy that allows connections.
   send your target again by itself: press "Use target as alarm on base", or set it again.
 - Battery levels and most alarm and signal states come from documentation of the same
   hardware under other names. They have not been checked on a CS5225.
+- It has only been tried through an ESPHome proxy, and with one thermometer at a time. A local
+  Bluetooth adapter and several thermometers should work, but are untested.
 - Only the first probe is shown.
 - Sobczyk models that use the CHEFBBQ app are not supported.
 - Other thermometers named `JOYBIBIQ` use the same format and may work, but are untested.
